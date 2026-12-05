@@ -1,0 +1,3343 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Polorant</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230d1520'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%2333c5ff' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%2333c5ff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+:root {
+  --fundo: #0a0f16; --painel: #111a28; --painel2: #212c3f; --borda: #2a3a50;
+  --azul: #1d6a8c; --ciano: #33c5ff; --mapa: #31e6d6; --texto: #e8eef5; --suave: #91a0b5;
+  --vermelho: #ff4655; --verde: #4a6930; --aliado: #1f9fd6; --inimigo: #e5484d;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--fundo); color: var(--texto); font: 14px/1.5 Poppins, system-ui, sans-serif; }
+#app { height: 100%; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { opacity: .45; cursor: default; }
+a { color: var(--ciano); }
+h1, h2, h3 { margin: 0 0 8px; line-height: 1.25; }
+h1 { font-size: 22px; } h2 { font-size: 18px; } h3 { font-size: 14px; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--ciano); outline-offset: 1px; }
+
+input[type=text], input[type=password], input[type=number], input[type=url], input[type=search], input:not([type]), select, textarea {
+  width: 100%; background: var(--fundo); border: 1px solid var(--borda); border-radius: 4px; padding: 7px 9px; min-width: 0;
+}
+textarea { resize: vertical; min-height: 80px; }
+input[type=color] { width: 44px; height: 34px; padding: 2px; background: var(--fundo); border: 1px solid var(--borda); }
+
+.btn { background: var(--azul); border: 0; border-radius: 4px; padding: 7px 14px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.btn:hover:not(:disabled) { filter: brightness(1.2); }
+.btn.fantasma { background: var(--painel2); font-weight: 500; }
+.btn.perigo { background: #a52e3a; }
+.btn.destaque { background: var(--ciano); color: #06121b; }
+.btn.grande { width: 100%; padding: 10px; }
+.btn.ativo { background: var(--ciano); color: #06121b; }
+.btn-ico { width: 38px; height: 38px; flex: none; display: inline-grid; place-items: center; background: var(--azul); border: 0; border-radius: 4px; padding: 0; }
+.btn-ico:hover:not(:disabled) { filter: brightness(1.25); }
+.btn-ico.ativo { background: var(--ciano); color: #06121b; }
+.btn-ico.escuro { background: var(--painel2); }
+.ico { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.link { background: none; border: 0; color: var(--ciano); text-decoration: underline; padding: 6px; }
+.linha-botoes { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 14px; }
+
+.center-screen { flex: 1; min-height: 100%; display: grid; place-items: center; padding: 20px; overflow: auto;
+  background: radial-gradient(ellipse at 50% 20%, #16334a 0, var(--fundo) 65%); }
+.cartao-login { width: min(380px, 100%); background: var(--painel); border: 1px solid var(--borda); border-radius: 8px; padding: 28px; display: flex; flex-direction: column; gap: 12px; text-align: center; }
+.cartao-login .campo { text-align: left; }
+.cartao-login h1 em { color: var(--ciano); font-style: normal; }
+.cartao-login .spinner { margin: 0 auto; }
+.sub { color: var(--suave); margin: 0; }
+.aviso-erro { color: var(--vermelho); margin: 0; min-height: 1em; }
+.spinner { width: 36px; height: 36px; border: 4px solid var(--painel2); border-top-color: var(--ciano); border-radius: 50%; animation: girar 1s linear infinite; }
+@keyframes girar { to { transform: rotate(360deg); } }
+.campo { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.campo > span { font-size: 12px; color: var(--suave); }
+.check { display: flex; align-items: center; gap: 7px; cursor: pointer; }
+
+.topo { display: flex; align-items: stretch; height: 52px; flex: none; border-bottom: 1px solid var(--borda); background: var(--fundo); overflow-x: auto; }
+.marca { display: grid; place-items: center; padding: 0 16px; font-weight: 700; color: var(--ciano); text-decoration: none; font-size: 18px; }
+.aba { display: flex; align-items: center; padding: 0 22px; text-transform: uppercase; letter-spacing: .08em; font-weight: 600; font-size: 13px; color: var(--suave); text-decoration: none; background: none; border: 0; border-bottom: 3px solid transparent; white-space: nowrap; }
+.aba:hover { color: var(--texto); }
+.aba.ativa { color: #fff; border-bottom-color: var(--ciano); background: #13212f; }
+.usuario { margin-left: auto; display: flex; align-items: center; gap: 8px; padding: 0 10px; white-space: nowrap; }
+.selo { font-size: 11px; text-transform: uppercase; border-radius: 3px; padding: 2px 8px; background: var(--azul); }
+.selo.coach { background: var(--verde); }
+.selo.desconhecido { background: var(--painel2); }
+
+#conteudo { flex: 1; min-height: 0; display: flex; }
+.pagina { flex: 1; min-width: 0; min-height: 0; display: flex; }
+.lateral { width: 286px; flex: none; background: var(--painel); border-right: 1px solid var(--borda); padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+.lateral h3 { margin: 6px 0 0; font-size: 18px; }
+.centro { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; position: relative; }
+.palco { flex: 1; min-height: 0; position: relative; overflow: hidden; }
+.palco > svg.mapa { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; user-select: none; }
+.flutua { position: absolute; display: flex; gap: 6px; flex-wrap: wrap; z-index: 5; }
+.flutua.alto { top: 10px; left: 10px; right: 10px; pointer-events: none; }
+.flutua.alto > * { pointer-events: auto; }
+.empurra { margin-left: auto; }
+.vazio { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; padding: 30px; color: var(--suave); gap: 10px; justify-items: center; pointer-events: none; }
+.vazio > * { pointer-events: auto; }
+
+/* ---------- Mapa ---------- */
+svg.mapa text { font-family: Poppins, sans-serif; paint-order: stroke; stroke: #05090e; stroke-linejoin: round; }
+svg.mapa.mover { cursor: grab; }
+svg.mapa.desenhar, svg.mapa.mirar { cursor: crosshair; }
+svg.mapa.apagar { cursor: cell; }
+.item { cursor: pointer; }
+svg.mapa.editavel .item { cursor: move; }
+svg.mapa.desenhar .item { cursor: crosshair; }
+.alca { fill: #fff; stroke: var(--ciano); cursor: grab; }
+.selecao { fill: none; stroke: #fff; pointer-events: none; }
+.laser { fill: var(--vermelho); pointer-events: none; filter: drop-shadow(0 0 6px var(--vermelho)); }
+
+/* ---------- Planejamento ---------- */
+.cartao-mapa { display: flex; gap: 6px; }
+.cartao-mapa select { height: 62px; font-weight: 700; font-size: 20px; text-transform: uppercase; text-align: center; background: var(--painel2); }
+.btn-lado { width: 66px; flex: none; border: 0; border-radius: 4px; background: var(--painel2); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 11px; color: var(--vermelho); }
+.btn-lado.defense { color: var(--mapa); }
+.btn-lado span { color: var(--texto); }
+.passos { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.passos button { background: none; border: 0; border-radius: 4px; padding: 6px 0; font-size: 18px; font-weight: 600; position: relative; }
+.passos button.ativo { background: var(--azul); }
+.passos button.cheio::after { content: ''; position: absolute; left: 50%; bottom: 2px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--ciano); }
+.ferramentas { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.ferramentas .btn-ico { width: 100%; }
+.fileira { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.fileira > .btn, .fileira > select { flex: 1; }
+.cor { width: 24px; height: 24px; border-radius: 50%; border: 2px solid transparent; padding: 0; }
+.cor.ativo { border-color: #fff; transform: scale(1.15); }
+.paleta { flex: none; border-top: 1px solid var(--borda); background: var(--fundo); display: flex; align-items: center; gap: 10px; padding: 8px; }
+.paleta .filtros { display: flex; flex-direction: column; gap: 5px; width: 150px; flex: none; }
+.rolagem-x { display: flex; gap: 6px; overflow-x: auto; flex: 1; padding-bottom: 3px; }
+.agente-btn { width: 70px; height: 74px; flex: none; padding: 0; border: 2px solid transparent; border-radius: 4px; background: var(--painel2); overflow: hidden; position: relative; touch-action: pan-x; font-size: 11px; }
+.agente-btn img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.agente-btn img + span { display: none; }
+.agente-btn.ativo { border-color: var(--ciano); }
+.barra-hab { position: absolute; left: 8px; bottom: 8px; display: flex; gap: 2px; background: #1c2c46; border-radius: 4px; padding: 2px; z-index: 6; max-width: calc(100% - 16px); overflow-x: auto; }
+.hab-btn { width: 62px; height: 62px; flex: none; background: none; border: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; touch-action: none; padding: 2px; }
+.hab-btn:hover { background: #2b426a; }
+.hab-btn img { width: 36px; height: 36px; object-fit: contain; pointer-events: none; }
+.hab-btn small { font-size: 10px; line-height: 1.1; color: var(--suave); overflow: hidden; white-space: nowrap; max-width: 100%; }
+.fantasma-arraste { position: fixed; width: 46px; height: 46px; margin: -23px; z-index: 100; pointer-events: none; opacity: .85; border-radius: 50%; background: var(--azul); display: grid; place-items: center; overflow: hidden; font-size: 10px; }
+.fantasma-arraste img { width: 100%; height: 100%; object-fit: contain; }
+.lixeira { width: 48px; height: 48px; border: 2px dashed #7a3a42; color: var(--vermelho); border-radius: 6px; display: grid; place-items: center; background: #0a0f1699; }
+.lixeira.sobre { background: #a52e3a; color: #fff; transform: scale(1.15); }
+.inspetor { position: absolute; right: 10px; top: 66px; width: 230px; max-height: calc(100% - 80px); overflow: auto; background: var(--painel); border: 1px solid var(--borda); border-radius: 6px; padding: 10px; z-index: 6; display: flex; flex-direction: column; gap: 8px; }
+.inspetor input[type=range] { width: 100%; }
+.pilula { display: inline-flex; align-items: center; gap: 6px; background: var(--painel2); border-radius: 20px; padding: 6px 12px; font-size: 12px; max-width: 320px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.pilula.vivo { background: #8f2430; }
+.pilula.vivo::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #fff; animation: pisca 1.2s infinite; flex: none; }
+@keyframes pisca { 50% { opacity: .2; } }
+
+/* ---------- Pixels ---------- */
+.lista { display: flex; flex-direction: column; gap: 4px; }
+.item-lista { display: flex; align-items: center; gap: 8px; background: var(--painel2); border: 1px solid transparent; border-radius: 4px; padding: 7px 8px; text-align: left; width: 100%; }
+.item-lista:hover, .item-lista.ativo { border-color: var(--ciano); }
+.item-lista img { width: 30px; height: 30px; object-fit: contain; flex: none; }
+.item-lista div { min-width: 0; flex: 1; }
+.item-lista strong { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 600; }
+.item-lista small { color: var(--suave); }
+.estrela { background: none; border: 0; padding: 2px; color: var(--suave); display: inline-flex; }
+.estrela.ativo { color: #ffc83d; }
+.estrela.ativo path { fill: currentColor; }
+.marcador { cursor: pointer; }
+.bloco-ver { margin-top: 16px; }
+.bloco-ver p { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+.bloco-ver img, .bloco-ver video, .bloco-ver iframe { display: block; max-width: 100%; border-radius: 6px; border: 1px solid var(--borda); }
+.bloco-ver img { cursor: zoom-in; max-height: 70vh; }
+.bloco-ver video { width: 100%; max-height: 70vh; }
+.bloco-ver iframe { width: 100%; aspect-ratio: 16 / 9; }
+.bloco-ver figure { margin: 0; }
+.bloco-ver figcaption { color: var(--suave); font-size: 12px; margin-top: 4px; }
+.etiquetas { display: flex; gap: 6px; flex-wrap: wrap; }
+.etiquetas span { background: var(--painel2); border-radius: 3px; padding: 2px 8px; font-size: 12px; }
+
+.modal-fundo { position: fixed; inset: 0; background: #000b; z-index: 50; display: grid; place-items: center; padding: 14px; }
+.modal { width: min(460px, 100%); max-height: calc(100dvh - 28px); background: var(--painel); border: 1px solid var(--borda); border-radius: 8px; display: flex; flex-direction: column; }
+.modal.largo { width: min(1060px, 100%); }
+.modal > header { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--borda); }
+.modal > header h2 { margin: 0; overflow-wrap: anywhere; }
+.modal-corpo { overflow: auto; padding: 14px; }
+.editor-pixel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
+.editor-pixel .palco { aspect-ratio: 1; flex: none; border: 1px solid var(--borda); border-radius: 6px; }
+.grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-bottom: 10px; }
+.bloco-ed { border: 1px solid var(--borda); border-radius: 6px; padding: 8px; margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+.bloco-ed > header { display: flex; align-items: center; gap: 4px; }
+.bloco-ed > header strong { margin-right: auto; }
+.bloco-ed .btn-ico { width: 30px; height: 30px; }
+.bloco-ed img, .bloco-ed video { max-width: 100%; max-height: 180px; align-self: flex-start; }
+.soltar { border: 2px dashed var(--borda); border-radius: 6px; padding: 12px; text-align: center; color: var(--suave); margin-top: 10px; }
+.soltar.sobre { border-color: var(--ciano); color: var(--ciano); }
+
+/* ---------- Painel Coach ---------- */
+.painel { flex: 1; overflow: auto; padding: 18px; }
+.painel > * { max-width: 1100px; margin-left: auto; margin-right: auto; }
+.sub-abas { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+.cartoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+.cartao { background: var(--painel); border: 1px solid var(--borda); border-radius: 6px; padding: 10px; display: flex; flex-direction: column; gap: 6px; align-items: stretch; text-align: center; }
+.cartao > img, .cartao > .sem-img { width: 100%; height: 120px; object-fit: contain; display: grid; place-items: center; color: var(--suave); }
+.cartao.inativo { opacity: .5; }
+.hab-linha { display: flex; align-items: center; gap: 8px; background: var(--painel2); padding: 6px 8px; border-radius: 4px; margin-bottom: 4px; }
+.hab-linha img { width: 28px; height: 28px; object-fit: contain; }
+.hab-linha span { flex: 1; }
+.previa { width: 100%; max-width: 280px; aspect-ratio: 1; background: var(--fundo); border: 1px solid var(--borda); border-radius: 6px; margin: 0 auto; display: block; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--borda); }
+code { background: var(--fundo); padding: 1px 6px; border-radius: 3px; overflow-wrap: anywhere; }
+
+#toasts { position: fixed; right: 12px; bottom: 12px; z-index: 200; display: flex; flex-direction: column; gap: 6px; max-width: min(380px, calc(100% - 24px)); pointer-events: none; }
+.toast { background: var(--azul); padding: 9px 14px; border-radius: 5px; box-shadow: 0 4px 18px #0009; }
+.toast.erro { background: #a52e3a; }
+.lightbox { position: fixed; inset: 0; background: #000e; z-index: 150; display: grid; place-items: center; padding: 14px; cursor: zoom-out; }
+.lightbox img { max-width: 96vw; max-height: 94vh; }
+
+@media (max-width: 860px) {
+  .aba { padding: 0 12px; }
+  .usuario { font-size: 12px; }
+  .pagina { flex-direction: column; }
+  .lateral { width: 100%; max-height: 34vh; border-right: 0; border-bottom: 1px solid var(--borda); }
+  .paleta .filtros { width: 112px; }
+  .editor-pixel { grid-template-columns: 1fr; }
+  .inspetor { width: 190px; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation-duration: 3s !important; } }
+.pilula.rt::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #ffc83d; flex: none; }
+.pilula.rt.on::before { background: #31e6a0; }
+</style>
+</head>
+<body>
+  <div id="app"><div class="center-screen"><div class="spinner"></div></div></div>
+  <div id="toasts" aria-live="polite"></div>
+  <noscript>Este site precisa de JavaScript.</noscript>
+  <script type="module">
+// polorant-fonte/js/supa.js
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+// polorant-fonte/js/config.js
+var SUPABASE_URL = "https://swbjbvvankpengzaxolg.supabase.co";
+var SUPABASE_ANON_KEY = "sb_publishable_kVg21lfB0mROHyphMelYIg_cV95Bo42";
+var DOMINIO_INTERNO = "polorant.local";
+
+// polorant-fonte/js/supa.js
+var configurado = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+var sb = configurado ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+// polorant-fonte/js/util.js
+var SVGNS = "http://www.w3.org/2000/svg";
+function aplicar(el, props, filhos) {
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v === null || v === void 0 || v === false) continue;
+    if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k === "class") el.setAttribute("class", v);
+    else if (k === "style") el.setAttribute("style", v);
+    else if (k === "value") el.value = v;
+    else if (k === "checked") el.checked = v;
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const f of filhos.flat(Infinity)) {
+    if (f === null || f === void 0 || f === false) continue;
+    el.append(f instanceof Node ? f : document.createTextNode(String(f)));
+  }
+  return el;
+}
+function h(tag, props, ...filhos) {
+  const el = document.createElement(tag);
+  const { value, ...resto } = props || {};
+  aplicar(el, resto, filhos);
+  if (value !== void 0 && value !== null) el.value = value;
+  return el;
+}
+var s = (tag, props, ...filhos) => aplicar(document.createElementNS(SVGNS, tag), props, filhos);
+var ICONES = {
+  mouse: "M5 3l14 7-6 2-2 6z",
+  mao: "M8 12V5a1.5 1.5 0 013 0v6-8a1.5 1.5 0 013 0v8-6a1.5 1.5 0 013 0v9c0 4-2 7-6 7-3 0-4-1-6-4l-2-4c-1-2 2-3 3-1z",
+  lapis: "M4 20l1-4L16 5l3 3L8 19z",
+  linha: "M5 19L19 5",
+  seta: "M5 19L19 5M10 5h9v9",
+  retangulo: "M4 6h16v12H4z",
+  circulo: "M12 4a8 8 0 100 16 8 8 0 000-16z",
+  borracha: "M4 16l9-9 7 7-5 5H8zM9 11l7 7",
+  texto: "M5 6h14M12 6v13",
+  imagem: "M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M9 9h.01",
+  regua: "M3 16L16 3l5 5L8 21zM7 12l2 2M10 9l2 2M13 6l2 2",
+  alvo: "M12 3v4M12 17v4M3 12h4M17 12h4M12 7a5 5 0 100 10 5 5 0 000-10z",
+  laser: "M12 12h.01M12 8a4 4 0 100 8 4 4 0 000-8M12 2v3M12 19v3M2 12h3M19 12h3",
+  desfazer: "M9 7L4 12l5 5M4 12h10a5 5 0 015 5",
+  refazer: "M15 7l5 5-5 5M20 12H10a5 5 0 00-5 5",
+  lixo: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6",
+  salvar: "M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6",
+  camera: "M4 8h4l2-3h4l2 3h4v11H4zM12 10a3.5 3.5 0 100 7 3.5 3.5 0 000-7",
+  pasta: "M3 6h6l2 3h10v10H3z",
+  mais: "M12 5v14M5 12h14",
+  play: "M7 5l12 7-12 7z",
+  pausa: "M8 5v14M16 5v14",
+  girar: "M20 11a8 8 0 10-2 6M20 4v7h-7",
+  trocar: "M5 9a7 7 0 0112-3l2 2M19 4v4h-4M19 15a7 7 0 01-12 3l-2-2M5 20v-4h4",
+  olho: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6",
+  nomes: "M3 12l9-9h8v8l-9 9zM15 8h.01",
+  aovivo: "M12 11v.01M8 8a6 6 0 000 8M16 8a6 6 0 010 8M5 5a10 10 0 000 14M19 5a10 10 0 010 14",
+  centro: "M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5",
+  copiar: "M9 9h11v11H9zM5 15H4V4h11v1",
+  estrela: "M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9z",
+  editar: "M4 20h4L19 9l-4-4L4 16zM13 7l4 4",
+  cima: "M12 19V5M6 11l6-6 6 6",
+  baixo: "M12 5v14M6 13l6 6 6-6",
+  fechar: "M6 6l12 12M18 6L6 18",
+  link: "M10 14a4 4 0 006 0l3-3a4 4 0 00-6-6l-1 1M14 10a4 4 0 00-6 0l-3 3a4 4 0 006 6l1-1"
+};
+function icone(nome) {
+  return s("svg", { viewBox: "0 0 24 24", class: "ico", "aria-hidden": "true" }, s("path", { d: ICONES[nome] || "" }));
+}
+var btnIcone = (nome, titulo, onclick, classe = "") => h("button", { type: "button", class: `btn-ico ${classe}`, title: titulo, "aria-label": titulo, onclick }, icone(nome));
+function toast(msg, tipo = "ok") {
+  const el = h("div", { class: `toast ${tipo}` }, msg);
+  document.getElementById("toasts").append(el);
+  setTimeout(() => el.remove(), tipo === "erro" ? 6e3 : 2600);
+}
+function erro(e, contexto = "Algo deu errado") {
+  console.error(e);
+  toast(`${contexto}: ${e?.message || e}`, "erro");
+}
+async function ok(promessa) {
+  const { data, error } = await promessa;
+  if (error) throw error;
+  return data;
+}
+var abertos = /* @__PURE__ */ new Set();
+function fecharModais() {
+  [...abertos].forEach((m) => m.fechar(true));
+}
+function modal(titulo, conteudo2, { largo = false, aoFechar, podeFechar } = {}) {
+  const fundo = h("div", { class: "modal-fundo" });
+  const m = {
+    el: fundo,
+    fechar(forcar = false) {
+      if (!forcar && podeFechar && !podeFechar()) return;
+      if (!abertos.delete(m)) return;
+      fundo.remove();
+      removeEventListener("keydown", tecla, true);
+      aoFechar?.();
+    }
+  };
+  const tecla = (e) => {
+    if (e.key !== "Escape" || [...abertos].at(-1) !== m || document.querySelector(".lightbox")) return;
+    e.stopPropagation();
+    m.fechar();
+  };
+  fundo.append(h(
+    "div",
+    { class: `modal ${largo ? "largo" : ""}`, role: "dialog", "aria-label": titulo },
+    h("header", null, h("h2", null, titulo), btnIcone("fechar", "Fechar", () => m.fechar())),
+    h("div", { class: "modal-corpo" }, conteudo2)
+  ));
+  addEventListener("keydown", tecla, true);
+  document.body.append(fundo);
+  abertos.add(m);
+  return m;
+}
+function confirmar(mensagem, rotulo = "Confirmar") {
+  return new Promise((resolve) => {
+    let resposta = false;
+    const m = modal("Confirmação", [
+      h("p", null, mensagem),
+      h(
+        "div",
+        { class: "linha-botoes" },
+        h("button", { class: "btn fantasma", onclick: () => m.fechar() }, "Cancelar"),
+        h("button", { class: "btn perigo", onclick: () => {
+          resposta = true;
+          m.fechar();
+        } }, rotulo)
+      )
+    ], { aoFechar: () => resolve(resposta) });
+  });
+}
+function perguntar(titulo, valor = "") {
+  return new Promise((resolve) => {
+    let resposta = null;
+    const campo2 = h("input", { type: "text", value: valor, maxlength: 200, required: true });
+    const m = modal(
+      titulo,
+      h("form", {
+        onsubmit: (e) => {
+          e.preventDefault();
+          resposta = campo2.value.trim() || null;
+          m.fechar();
+        }
+      }, campo2, h("div", { class: "linha-botoes" }, h("button", { class: "btn" }, "OK"))),
+      { aoFechar: () => resolve(resposta) }
+    );
+    campo2.focus();
+    campo2.select();
+  });
+}
+var campo = (rotulo, controle) => h("label", { class: "campo" }, h("span", null, rotulo), controle);
+var opcoes = (lista) => lista.map((o) => Array.isArray(o) ? h("option", { value: o[0] }, o[1]) : h("option", { value: o }, o));
+var uid = () => crypto.randomUUID().slice(0, 13);
+var limitar = (v, a, b) => Math.min(b, Math.max(a, v));
+function urlSegura(u) {
+  try {
+    const url = new URL(u);
+    return ["http:", "https:"].includes(url.protocol) ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+var idYouTube = (u) => /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/.exec(u || "")?.[1] || null;
+function lightbox(src) {
+  const el = h("div", { class: "lightbox", onclick: () => fechar() }, h("img", { src, alt: "Imagem ampliada" }));
+  const tecla = (e) => {
+    if (e.key === "Escape") {
+      e.stopPropagation();
+      fechar();
+    }
+  };
+  const fechar = () => {
+    el.remove();
+    removeEventListener("keydown", tecla, true);
+  };
+  addEventListener("keydown", tecla, true);
+  document.body.append(el);
+}
+var digitando = (e) => /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable;
+
+// polorant-fonte/js/data.js
+var filaCanais = Promise.resolve();
+var sairCanal = (canal) => {
+  filaCanais = filaCanais.then(() => sb.removeChannel(canal)).catch(console.warn);
+};
+var canaisProntos = () => filaCanais.then(() => sb.realtime.setAuth());
+var sessao = { perfil: null };
+var ehCoach = () => sessao.perfil?.role === "coach";
+var catalogo = { mapas: [], agentes: [], habilidades: [] };
+var FUNCOES = ["Duelista", "Iniciador", "Controlador", "Sentinela"];
+var SLOTS = ["C", "Q", "E", "X", "P"];
+async function carregarCatalogo() {
+  const [mapas, agentes, habilidades] = await Promise.all([
+    ok(sb.from("maps").select("*").order("name")),
+    ok(sb.from("agents").select("*").order("name")),
+    ok(sb.from("abilities").select("*"))
+  ]);
+  habilidades.sort((a, b) => SLOTS.indexOf(a.slot) - SLOTS.indexOf(b.slot) || a.name.localeCompare(b.name));
+  Object.assign(catalogo, { mapas, agentes, habilidades });
+}
+var mapaPorId = (id) => catalogo.mapas.find((m) => m.id === id);
+var agentePorId = (id) => catalogo.agentes.find((a) => a.id === id);
+var habilidadePorId = (id) => catalogo.habilidades.find((a) => a.id === id);
+var habilidadesDe = (agenteId) => catalogo.habilidades.filter((a) => a.agent_id === agenteId && a.active);
+var cache = /* @__PURE__ */ new Map();
+function urlDe(caminho2) {
+  if (!caminho2) return Promise.resolve(null);
+  if (/^(https?:\/\/|blob:)/.test(caminho2)) return Promise.resolve(caminho2);
+  if (!cache.has(caminho2)) {
+    cache.set(caminho2, ok(sb.storage.from("media").download(caminho2)).then((blob) => URL.createObjectURL(blob)).catch((e) => {
+      console.warn("Arquivo indisponível", caminho2, e);
+      cache.delete(caminho2);
+      return null;
+    }));
+  }
+  return cache.get(caminho2);
+}
+async function urlVideo(caminho2) {
+  if (/^https?:\/\//.test(caminho2)) return caminho2;
+  return (await ok(sb.storage.from("media").createSignedUrl(caminho2, 6 * 3600))).signedUrl;
+}
+function limparCache() {
+  for (const p of cache.values()) p.then((u) => u && URL.revokeObjectURL(u));
+  cache.clear();
+}
+function img(caminho2, props = {}) {
+  const el = h("img", { alt: "", draggable: "false", ...props });
+  urlDe(caminho2).then((u) => u && (el.src = u));
+  return el;
+}
+function imgSvg(caminho2, props) {
+  const el = s("image", props);
+  urlDe(caminho2).then((u) => u && el.setAttribute("href", u));
+  return el;
+}
+var TIPOS = {
+  "image/png": "png",
+  "image/jpeg": "jpg",
+  "image/webp": "webp",
+  "image/gif": "gif",
+  "video/mp4": "mp4",
+  "video/webm": "webm",
+  "video/quicktime": "mov"
+};
+async function enviar(arquivo, pasta) {
+  const ext = TIPOS[arquivo.type];
+  if (!ext) throw new Error("Formato não aceito. Use PNG, JPG, WEBP, GIF, MP4, WEBM ou MOV.");
+  if (arquivo.size > 50 * 1024 * 1024) throw new Error("Arquivo maior que 50 MB. Para vídeos grandes, use um link do YouTube.");
+  const caminho2 = `${pasta}/${crypto.randomUUID()}.${ext}`;
+  await ok(sb.storage.from("media").upload(caminho2, arquivo, { contentType: arquivo.type, cacheControl: "31536000" }));
+  return caminho2;
+}
+async function apagarArquivos(caminhos) {
+  const nossos = [...new Set(caminhos.filter((c) => c && !/^https?:/.test(c)))];
+  if (!nossos.length) return;
+  const { error } = await sb.storage.from("media").remove(nossos);
+  if (error) console.warn("Não foi possível apagar arquivos", error);
+}
+
+// polorant-fonte/js/auth.js
+var REGRA = /^[a-z0-9_]{3,20}$/;
+function traduzir(e) {
+  const m = e?.message || "";
+  if (/invalid login/i.test(m)) return "Usuário ou senha incorretos.";
+  if (/already registered|already been registered|database error saving/i.test(m)) return "Esse nome de usuário já está em uso.";
+  if (/rate limit|too many/i.test(m)) return "Muitas tentativas. Espere alguns minutos.";
+  if (/email.*invalid|invalid.*email|validate email/i.test(m)) return "O Supabase recusou o domínio interno. Troque DOMINIO_INTERNO em js/config.js (veja o README).";
+  if (/password/i.test(m)) return "Senha fraca: use pelo menos 8 caracteres.";
+  if (/fetch|network/i.test(m)) return "Sem conexão com o servidor.";
+  return m || "Erro inesperado.";
+}
+function telaLogin(raiz2) {
+  let criando = false;
+  const desenhar = () => {
+    const usuario = h("input", { name: "username", autocomplete: "username", required: true, maxlength: 20, spellcheck: "false" });
+    const senha = h("input", { name: "password", type: "password", required: true, minlength: criando ? 8 : 1, autocomplete: criando ? "new-password" : "current-password" });
+    const repetir = h("input", { type: "password", required: true, autocomplete: "new-password" });
+    const aviso = h("p", { class: "aviso-erro", role: "alert" });
+    const botao = h("button", { class: "btn grande" }, criando ? "Criar conta" : "Entrar");
+    const enviarForm = async (e) => {
+      e.preventDefault();
+      aviso.textContent = "";
+      const nome = usuario.value.trim().toLowerCase();
+      if (!REGRA.test(nome)) {
+        aviso.textContent = "Usuário: 3 a 20 caracteres, só letras sem acento, números e _.";
+        return;
+      }
+      if (criando && senha.value !== repetir.value) {
+        aviso.textContent = "As senhas não são iguais.";
+        return;
+      }
+      botao.disabled = true;
+      try {
+        const cred = { email: `${nome}@${DOMINIO_INTERNO}`, password: senha.value };
+        const { data, error } = criando ? await sb.auth.signUp(cred) : await sb.auth.signInWithPassword(cred);
+        if (error) throw error;
+        if (criando && !data.session) aviso.textContent = 'Conta criada, mas o Supabase está exigindo confirmação por email. Desative "Confirm email" (veja o README).';
+      } catch (err) {
+        aviso.textContent = traduzir(err);
+      } finally {
+        botao.disabled = false;
+      }
+    };
+    raiz2.replaceChildren(h(
+      "div",
+      { class: "center-screen" },
+      h(
+        "form",
+        { class: "cartao-login", onsubmit: enviarForm },
+        h("h1", null, "POLO", h("em", null, "RANT")),
+        h("p", { class: "sub" }, criando ? "Crie sua conta. O acesso é liberado manualmente." : "Área restrita da equipe."),
+        campo("Nome de usuário", usuario),
+        campo("Senha", senha),
+        criando && campo("Repita a senha", repetir),
+        aviso,
+        botao,
+        h(
+          "button",
+          { type: "button", class: "link", onclick: () => {
+            criando = !criando;
+            desenhar();
+          } },
+          criando ? "Já tenho conta" : "Criar uma conta"
+        )
+      )
+    ));
+    usuario.focus();
+  };
+  desenhar();
+}
+function telaPendente(raiz2, nome, verificar) {
+  const estado = h("p", { class: "sub" }, "Verificando automaticamente a cada 10 segundos.");
+  raiz2.replaceChildren(h(
+    "div",
+    { class: "center-screen" },
+    h(
+      "div",
+      { class: "cartao-login" },
+      h("div", { class: "spinner" }),
+      h("h1", null, "Aguardando aprovação"),
+      h("p", null, "Sua conta ", h("strong", null, nome), " ainda não foi autorizada. Peça ao responsável para liberar seu acesso."),
+      estado,
+      h("button", { class: "btn grande", onclick: async () => {
+        estado.textContent = "Verificando…";
+        const liberado = await verificar();
+        if (!liberado) estado.textContent = "Ainda sem autorização.";
+      } }, "Verificar agora"),
+      h("button", { class: "link", onclick: () => sb.auth.signOut() }, "Sair")
+    )
+  ));
+}
+
+// polorant-fonte/js/board/mapview.js
+var TAM = 1e3;
+var MapView = class {
+  constructor(palco) {
+    this.angulo = 0;
+    this.upm = TAM / 130;
+    this.visao = { x: -30, y: -30, l: 1060 };
+    this.mostrarNomes = true;
+    this.fundo = s("g");
+    this.nomes = s("g", { "pointer-events": "none" });
+    this.itens = s("g");
+    this.topo = s("g");
+    this.mundo = s("g", null, this.fundo, this.nomes, this.itens, this.topo);
+    this.svg = s("svg", { class: "mapa", xmlns: "http://www.w3.org/2000/svg" }, this.mundo);
+    palco.prepend(this.svg);
+    this.dedos = /* @__PURE__ */ new Map();
+    this.aoApertar = null;
+    this.aoPassar = null;
+    this.arrasto = null;
+    this.svg.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      this.zoom(Math.exp(e.deltaY * 12e-4), e.clientX, e.clientY);
+    }, { passive: false });
+    this.svg.addEventListener("contextmenu", (e) => e.preventDefault());
+    this.svg.addEventListener("pointerdown", (e) => this.apertar(e));
+    this.svg.addEventListener("pointermove", (e) => this.mover(e));
+    this.svg.addEventListener("pointerup", (e) => this.soltar(e));
+    this.svg.addEventListener("pointercancel", (e) => this.soltar(e, true));
+    this.aplicar();
+  }
+  apertar(e) {
+    e.preventDefault();
+    try {
+      this.svg.setPointerCapture(e.pointerId);
+    } catch {
+    }
+    this.dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (this.dedos.size === 2) {
+      this.arrasto?.soltar?.(e, true);
+      this.arrasto = { pinca: this.distancia() };
+      return;
+    }
+    if (this.dedos.size > 2) return;
+    const gesto = e.button === 0 ? this.aoApertar?.(e, this.ponto(e.clientX, e.clientY)) : null;
+    this.arrasto = gesto || { pan: true, x: e.clientX, y: e.clientY };
+  }
+  mover(e) {
+    if (this.dedos.has(e.pointerId)) this.dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const a = this.arrasto;
+    this.aoPassar?.(e, this.ponto(e.clientX, e.clientY));
+    if (!a) return;
+    if (a.pinca) {
+      if (this.dedos.size < 2) return;
+      const d = this.distancia();
+      const [p, q] = [...this.dedos.values()];
+      if (d > 0) this.zoom(a.pinca / d, (p.x + q.x) / 2, (p.y + q.y) / 2);
+      a.pinca = d;
+    } else if (a.pan) {
+      const escala = this.svg.getScreenCTM()?.a || 1;
+      this.visao.x -= (e.clientX - a.x) / escala;
+      this.visao.y -= (e.clientY - a.y) / escala;
+      a.x = e.clientX;
+      a.y = e.clientY;
+      this.aplicar();
+    } else a.mover?.(e, this.ponto(e.clientX, e.clientY));
+  }
+  soltar(e, cancelado = false) {
+    this.dedos.delete(e.pointerId);
+    const a = this.arrasto;
+    if (this.dedos.size) return;
+    this.arrasto = null;
+    a?.soltar?.(e, cancelado, this.ponto(e.clientX, e.clientY));
+  }
+  distancia() {
+    const [a, b] = [...this.dedos.values()];
+    return Math.hypot(a.x - b.x, a.y - b.y);
+  }
+  /** Converte coordenada da tela para coordenada do mapa (já considerando rotação). */
+  ponto(cx, cy) {
+    const m = this.mundo.getScreenCTM();
+    if (!m) return [TAM / 2, TAM / 2];
+    const p = new DOMPoint(cx, cy).matrixTransform(m.inverse());
+    return [Math.round(p.x * 10) / 10, Math.round(p.y * 10) / 10];
+  }
+  dentro(cx, cy) {
+    const r = this.svg.getBoundingClientRect();
+    return cx >= r.left && cx <= r.right && cy >= r.top && cy <= r.bottom;
+  }
+  zoom(fator, cx, cy) {
+    const m = this.svg.getScreenCTM();
+    if (!m) return;
+    const l = limitar(this.visao.l * fator, 150, 2400);
+    const f = l / this.visao.l;
+    const p = new DOMPoint(cx, cy).matrixTransform(m.inverse());
+    this.visao = { x: p.x - (p.x - this.visao.x) * f, y: p.y - (p.y - this.visao.y) * f, l };
+    this.aplicar();
+  }
+  centralizar() {
+    this.visao = { x: -30, y: -30, l: 1060 };
+    this.aplicar();
+  }
+  girar(angulo) {
+    this.angulo = (angulo % 360 + 360) % 360;
+    this.aplicar();
+    this.desenharNomes();
+  }
+  aplicar() {
+    const { x, y, l } = this.visao;
+    this.svg.setAttribute("viewBox", `${x} ${y} ${l} ${l}`);
+    this.mundo.setAttribute("transform", `rotate(${this.angulo} ${TAM / 2} ${TAM / 2})`);
+  }
+  definirMapa(mapa) {
+    this.mapa = mapa;
+    this.upm = TAM / (Number(mapa?.meters_width) || 130);
+    this.fundo.replaceChildren();
+    if (mapa?.image_path) {
+      this.fundo.append(imgSvg(mapa.image_path, { x: 0, y: 0, width: TAM, height: TAM, preserveAspectRatio: "xMidYMid meet" }));
+    } else {
+      this.fundo.append(
+        s("rect", { x: 0, y: 0, width: TAM, height: TAM, fill: "#0f2433", stroke: "#31e6d6", "stroke-width": 2 }),
+        s("text", { x: TAM / 2, y: TAM / 2, fill: "#91a0b5", "font-size": 36, "text-anchor": "middle" }, mapa ? `${mapa.name} (sem imagem)` : "Nenhum mapa")
+      );
+    }
+    this.desenharNomes();
+  }
+  desenharNomes() {
+    this.nomes.replaceChildren();
+    if (!this.mostrarNomes) return;
+    for (const c of this.mapa?.callouts || []) {
+      const x = c.x * TAM, y = c.y * TAM;
+      this.nomes.append(s("text", {
+        x,
+        y,
+        transform: `rotate(${-this.angulo} ${x} ${y})`,
+        "text-anchor": "middle",
+        "font-size": 11,
+        fill: "#ffffff",
+        opacity: 0.55
+      }, c.name));
+    }
+  }
+  destruir() {
+    this.svg.remove();
+  }
+};
+
+// polorant-fonte/js/board/items.js
+var FORMATOS = {
+  point: "Só ícone",
+  circle: "Área circular (molly, stun, detecção)",
+  smoke: "Smoke (esfera)",
+  wall: "Parede reta",
+  path: "Parede/trajeto desenhado",
+  rect: "Área retangular à frente",
+  cone: "Cone",
+  line: "Linha / dash / projétil",
+  pair: "Dois pontos (fio)",
+  image: "Imagem personalizada"
+};
+var CAMPOS_FORMATO = {
+  point: [],
+  circle: ["radius"],
+  smoke: ["radius"],
+  wall: ["length", "width"],
+  path: ["length", "width"],
+  rect: ["length", "width"],
+  cone: ["radius", "angle"],
+  line: ["length", "width"],
+  pair: ["length"],
+  image: ["length", "width"]
+};
+var PADROES = { radius: 5, length: 12, width: 2, angle: 60 };
+var COR_TIME = { ally: "#1f9fd6", enemy: "#e5484d" };
+function medidas(item, hab) {
+  const c = hab?.config || {};
+  const v = (k) => Number(item[k] ?? c[k]) || PADROES[k];
+  return { radius: v("radius"), length: v("length"), width: v("width"), angle: v("angle") };
+}
+var rad = (g) => g * Math.PI / 180;
+var direcao = (x, y, rot, dist) => [x + Math.sin(rad(rot)) * dist, y - Math.cos(rad(rot)) * dist];
+var anguloPara = (de, para) => Math.atan2(para[0] - de[0], -(para[1] - de[1])) * 180 / Math.PI;
+function comprimento(pontos) {
+  let t = 0;
+  for (let i = 1; i < pontos.length; i++) t += Math.hypot(pontos[i][0] - pontos[i - 1][0], pontos[i][1] - pontos[i - 1][1]);
+  return t;
+}
+function estender(pontos, p, maximo = Infinity) {
+  const ult = pontos.at(-1);
+  const d = Math.hypot(p[0] - ult[0], p[1] - ult[1]);
+  if (d < 4) return;
+  const resta = maximo - comprimento(pontos);
+  if (resta <= 1) return;
+  const f = Math.min(1, resta / d);
+  pontos.push([Math.round((ult[0] + (p[0] - ult[0]) * f) * 10) / 10, Math.round((ult[1] + (p[1] - ult[1]) * f) * 10) / 10]);
+}
+function mover(item, dx, dy) {
+  const r = (n) => Math.round(n * 10) / 10;
+  if (item.x !== void 0) {
+    item.x = r(item.x + dx);
+    item.y = r(item.y + dy);
+  }
+  if (item.x2 !== void 0) {
+    item.x2 = r(item.x2 + dx);
+    item.y2 = r(item.y2 + dy);
+  }
+  if (item.points) item.points = item.points.map(([x, y]) => [r(x + dx), r(y + dy)]);
+}
+var caminho = (p) => p.map((q, i) => `${i ? "L" : "M"}${q[0]} ${q[1]}`).join(" ");
+function marcadorIcone(x, y, angulo, { imagem, cor, letra, raio = 15, redondo = true }) {
+  const g = s("g", { transform: `translate(${x} ${y}) rotate(${-angulo})` });
+  g.append(s(redondo ? "circle" : "rect", redondo ? { r: raio, fill: "#0b1520", stroke: cor, "stroke-width": 2.5 } : { x: -raio, y: -raio, width: raio * 2, height: raio * 2, rx: 4, fill: cor, stroke: "#fff", "stroke-width": 1.5 }));
+  if (imagem) {
+    const p = redondo ? raio - 1.5 : raio - 3;
+    g.append(imgSvg(imagem, {
+      x: -p,
+      y: -p,
+      width: p * 2,
+      height: p * 2,
+      preserveAspectRatio: "xMidYMid slice",
+      style: redondo ? "clip-path:circle(50%)" : ""
+    }));
+  } else {
+    g.append(s("text", { "text-anchor": "middle", "dominant-baseline": "central", fill: "#fff", "font-size": raio, "font-weight": 700, stroke: "none" }, letra || "?"));
+  }
+  return g;
+}
+function pontaSeta(de, para, cor, tam) {
+  const a = anguloPara(de, para);
+  const b = direcao(para[0], para[1], a + 150, tam), c = direcao(para[0], para[1], a - 150, tam);
+  return s("path", { d: `M${para} L${b} L${c} Z`, fill: cor });
+}
+function desenharHabilidade(g, item, { angulo, upm }) {
+  const hab = item.hab || habilidadePorId(item.abilityId);
+  const c = hab?.config || {};
+  const forma = hab?.shape || "point";
+  const cor = item.color || c.color || agentePorId(hab?.agent_id)?.color || "#33c5ff";
+  const op = limitar(Number(c.opacity ?? (forma === "smoke" ? 0.6 : 0.3)), 0.05, 1);
+  const m = medidas(item, hab);
+  const { x, y } = item;
+  const rot = item.rot || 0;
+  const area2 = { fill: cor, "fill-opacity": op, stroke: cor, "stroke-width": 2 };
+  const larg = Math.max(3, m.width * upm);
+  if (forma === "circle" || forma === "smoke") {
+    g.append(s("circle", { cx: x, cy: y, r: m.radius * upm, ...area2 }));
+  } else if (forma === "wall") {
+    const a = direcao(x, y, rot, m.length * upm / 2), b = direcao(x, y, rot + 180, m.length * upm / 2);
+    g.append(s("path", { d: caminho([a, b]), stroke: cor, "stroke-width": larg, "stroke-opacity": Math.max(op, 0.6), fill: "none" }));
+  } else if (forma === "path") {
+    g.append(s("path", { d: caminho(item.points || [[x, y]]), stroke: cor, "stroke-width": larg, "stroke-opacity": Math.max(op, 0.6), fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round" }));
+  } else if (forma === "rect") {
+    g.append(s("rect", { x: x - m.width * upm / 2, y: y - m.length * upm, width: m.width * upm, height: m.length * upm, transform: `rotate(${rot} ${x} ${y})`, ...area2 }));
+  } else if (forma === "cone") {
+    const r = m.radius * upm, meio = Math.min(m.angle, 359) / 2;
+    const a = direcao(x, y, rot - meio, r), b = direcao(x, y, rot + meio, r);
+    g.append(s("path", { d: `M${x} ${y} L${a} A${r} ${r} 0 ${meio > 90 ? 1 : 0} 1 ${b} Z`, ...area2 }));
+  } else if (forma === "line") {
+    const fim = direcao(x, y, rot, m.length * upm);
+    g.append(
+      s("path", { d: caminho([[x, y], fim]), stroke: cor, "stroke-width": Math.max(3, m.width * upm), "stroke-opacity": 0.75, "stroke-dasharray": "12 7", fill: "none" }),
+      pontaSeta([x, y], fim, cor, 16)
+    );
+  } else if (forma === "pair") {
+    g.append(
+      s("path", { d: caminho([[x, y], [item.x2 ?? x, item.y2 ?? y]]), stroke: cor, "stroke-width": 3, fill: "none" }),
+      s("circle", { cx: item.x2 ?? x, cy: item.y2 ?? y, r: 7, fill: cor })
+    );
+  } else if (forma === "image" && c.image_path) {
+    const l = m.width * upm, a = m.length * upm;
+    g.append(imgSvg(c.image_path, { x: x - l / 2, y: y - a / 2, width: l, height: a, opacity: Math.max(op, 0.5), transform: `rotate(${rot} ${x} ${y})`, preserveAspectRatio: "none" }));
+  }
+  g.append(marcadorIcone(x, y, angulo, {
+    imagem: hab?.icon_path,
+    cor: COR_TIME[item.team] || COR_TIME.ally,
+    letra: hab?.slot || "?",
+    raio: 12,
+    redondo: false
+  }));
+}
+function desenharItem(item, visao) {
+  const { angulo, upm, nomes } = visao;
+  const g = s("g", { class: "item", "data-id": item.id });
+  const { x, y } = item;
+  const cor = item.color || "#ffffff";
+  const traco = { stroke: cor, "stroke-width": item.width || 4, fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round" };
+  const alvo = (el) => {
+    el.setAttribute("stroke", "transparent");
+    el.setAttribute("stroke-width", 16);
+    el.setAttribute("fill", "none");
+    return el;
+  };
+  if (item.t === "agent") {
+    const a = agentePorId(item.agentId);
+    g.append(marcadorIcone(x, y, angulo, { imagem: a?.icon_path, cor: COR_TIME[item.team] || COR_TIME.ally, letra: a?.name?.[0], raio: 17 }));
+    if (nomes && a) g.append(s("text", { x, y: y + 28, transform: `rotate(${-angulo} ${x} ${y})`, "text-anchor": "middle", fill: "#fff", "font-size": 11, stroke: "#05090e", "stroke-width": 3, "paint-order": "stroke" }, a.name));
+  } else if (item.t === "ability") {
+    desenharHabilidade(g, item, visao);
+  } else if (item.t === "pen" || item.t === "line" || item.t === "arrow") {
+    const d = caminho(item.points);
+    g.append(alvo(s("path", { d })), s("path", { d, ...traco }));
+    if (item.t === "arrow" && item.points.length > 1) g.append(pontaSeta(item.points.at(-2), item.points.at(-1), cor, 18));
+  } else if (item.t === "rect" || item.t === "circle") {
+    const [a, b] = item.points;
+    const attrs = item.t === "rect" ? { x: Math.min(a[0], b[0]), y: Math.min(a[1], b[1]), width: Math.abs(b[0] - a[0]), height: Math.abs(b[1] - a[1]) } : { cx: a[0], cy: a[1], r: Math.hypot(b[0] - a[0], b[1] - a[1]) };
+    const tag = item.t === "rect" ? "rect" : "circle";
+    g.append(alvo(s(tag, attrs)), s(tag, { ...attrs, ...traco, fill: cor, "fill-opacity": 0.12 }));
+  } else if (item.t === "text") {
+    g.append(s("text", { x, y, transform: `rotate(${(item.rot || 0) - angulo} ${x} ${y})`, "text-anchor": "middle", fill: cor, "font-size": item.size || 20, "font-weight": 600, stroke: "#05090e", "stroke-width": 4, "paint-order": "stroke" }, item.text));
+  } else if (item.t === "image") {
+    const w = item.w || 160, hh = item.h || 120;
+    g.append(imgSvg(item.path, { x: x - w / 2, y: y - hh / 2, width: w, height: hh, transform: `rotate(${(item.rot || 0) - angulo} ${x} ${y})`, preserveAspectRatio: "xMidYMid meet" }));
+  } else if (item.t === "spike") {
+    g.append(marcadorIcone(x, y, angulo, { cor: "#ffc83d", letra: "◆", raio: 13 }));
+  } else if (item.t === "ping") {
+    g.append(s("circle", { cx: x, cy: y, r: 20, fill: "none", stroke: cor, "stroke-width": 3 }), s("circle", { cx: x, cy: y, r: 6, fill: cor }));
+  }
+  return g;
+}
+function alcas(item, { upm, escala = 1 }) {
+  const g = s("g");
+  const r = 8 * escala;
+  const alca = (p, tipo) => s("circle", { class: "alca", cx: p[0], cy: p[1], r, "stroke-width": 3 * escala, "data-alca": tipo });
+  const anel = (x2, y2, raio, extra) => s("circle", { class: "selecao", cx: x2, cy: y2, r: raio, "stroke-width": 1.5 * escala, "stroke-dasharray": "6 5", ...extra });
+  const rot = item.rot || 0;
+  if (item.points) {
+    const xs = item.points.map((p) => p[0]), ys = item.points.map((p) => p[1]);
+    if (item.t !== "ability") {
+      g.append(s("rect", { class: "selecao", x: Math.min(...xs) - 10, y: Math.min(...ys) - 10, width: Math.max(...xs) - Math.min(...xs) + 20, height: Math.max(...ys) - Math.min(...ys) + 20, "stroke-dasharray": "6 5", "stroke-width": 1.5 * escala }));
+      return g;
+    }
+  }
+  const { x, y } = item;
+  g.append(anel(x, y, 22));
+  if (item.t === "ability") {
+    const hab = habilidadePorId(item.abilityId);
+    const forma = hab?.shape;
+    const m = medidas(item, hab);
+    const alcance = Number(hab?.config?.max_range);
+    if (alcance) g.append(anel(x, y, alcance * upm, { stroke: "#ffc83d" }));
+    const dist = { wall: m.length * upm / 2, rect: m.length * upm, line: m.length * upm, cone: m.radius * upm, image: m.length * upm / 2 + 20 }[forma];
+    if (dist) {
+      const p = direcao(x, y, rot, dist);
+      g.append(s("path", { class: "selecao", d: caminho([[x, y], p]), "stroke-width": escala }), alca(p, "girar"));
+    }
+    if (forma === "pair") g.append(alca([item.x2 ?? x, item.y2 ?? y], "ponta"));
+  } else if (item.t === "image" || item.t === "text") {
+    const p = direcao(x, y, rot, item.t === "image" ? (item.h || 120) / 2 + 20 : 40);
+    g.append(alca(p, "girar"));
+    if (item.t === "image") g.append(alca([x + (item.w || 160) / 2, y + (item.h || 120) / 2], "tamanho"));
+  }
+  return g;
+}
+
+// polorant-fonte/js/board/export.js
+var comoDataUrl = async (url) => {
+  const blob = await (await fetch(url)).blob();
+  return new Promise((resolve, reject) => {
+    const leitor = new FileReader();
+    leitor.onload = () => resolve(leitor.result);
+    leitor.onerror = reject;
+    leitor.readAsDataURL(blob);
+  });
+};
+async function exportarPng(view, nome) {
+  const clone = view.svg.cloneNode(true);
+  clone.lastChild.lastChild.remove();
+  clone.setAttribute("viewBox", `0 0 ${TAM} ${TAM}`);
+  clone.setAttribute("width", 2e3);
+  clone.setAttribute("height", 2e3);
+  clone.setAttribute("font-family", "sans-serif");
+  clone.prepend(s("rect", { width: TAM, height: TAM, fill: "#0a0f16" }));
+  await Promise.all([...clone.querySelectorAll("image")].map(async (im) => {
+    const href = im.getAttribute("href");
+    try {
+      if (!href) im.remove();
+      else im.setAttribute("href", await comoDataUrl(href));
+    } catch {
+      im.remove();
+    }
+  }));
+  const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)], { type: "image/svg+xml" }));
+  try {
+    const img2 = new Image();
+    img2.src = url;
+    await img2.decode();
+    const tela = document.createElement("canvas");
+    tela.width = tela.height = 2e3;
+    tela.getContext("2d").drawImage(img2, 0, 0);
+    const png = await new Promise((r) => tela.toBlob(r, "image/png"));
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(png);
+    a.download = `${nome.replace(/[^\p{L}\p{N}_-]+/gu, "_") || "planejamento"}.png`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5e3);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+// polorant-fonte/js/pages/planner.js
+var CORES = ["#ffffff", "#33c5ff", "#31e6a0", "#ffc83d", "#ff4655", "#c86bff"];
+var passosVazios = () => Array.from({ length: 10 }, () => []);
+var copiar = (v) => JSON.parse(JSON.stringify(v));
+function normalizar(linha2) {
+  const passos = passosVazios();
+  (linha2.data?.steps || []).slice(0, 10).forEach((p, i) => {
+    passos[i] = Array.isArray(p) ? p : [];
+  });
+  return { ...linha2, data: { steps: passos } };
+}
+async function paginaPlano(raiz2) {
+  const coach = ehCoach();
+  const mapas = catalogo.mapas.filter((m) => m.active);
+  if (!mapas.length) {
+    raiz2.append(h("div", { class: "palco" }, h(
+      "div",
+      { class: "vazio" },
+      h("h2", null, "Nenhum mapa cadastrado"),
+      h("p", null, coach ? "Cadastre ou importe mapas no Painel Coach." : "Aguarde o Coach cadastrar os mapas."),
+      coach && h("a", { class: "btn", href: "#/coach" }, "Abrir Painel Coach")
+    )));
+    return () => {
+    };
+  }
+  let quadros = (await ok(sb.from("boards").select("*").order("updated_at", { ascending: false }))).map(normalizar);
+  let aoVivo = await ok(sb.from("live_state").select("*").eq("id", 1).maybeSingle()) || { board_id: null, step: 0 };
+  const e = {
+    quadro: null,
+    passo: 0,
+    sel: null,
+    ferramenta: "mover",
+    cor: CORES[0],
+    traco: 4,
+    time: "ally",
+    agente: null,
+    armado: null,
+    desenhandoTrajeto: null,
+    seguir: !coach,
+    filtro: "todos",
+    desfazer: [],
+    refazer: [],
+    morto: false,
+    animando: null,
+    velocidade: 1
+  };
+  const lateral = h("aside", { class: "lateral" });
+  const palco = h("div", { class: "palco" });
+  const barraTopo = h("div", { class: "flutua alto" });
+  const barraHab = h("div", { class: "barra-hab", hidden: true });
+  const inspetor = h("div", { class: "inspetor", hidden: true });
+  const aviso = h("div", { class: "vazio" });
+  const paleta = h("div", { class: "paleta", hidden: !coach });
+  palco.append(aviso, barraTopo, inspetor, barraHab);
+  raiz2.append(lateral, h("div", { class: "centro" }, palco, paleta));
+  const view = new MapView(palco);
+  const camadaSel = s("g"), camadaLaser = s("g");
+  view.topo.append(camadaSel, camadaLaser);
+  view.mostrarNomes = localStorage.getItem("vt-nomes") !== "0";
+  let nomesAgentes = false;
+  let lixeira = null;
+  const itens = () => e.quadro?.data.steps[e.passo] || [];
+  const achar = (id) => itens().find((i) => i.id === id);
+  const visao = () => ({ angulo: view.angulo, upm: view.upm, nomes: nomesAgentes });
+  const editavel = () => coach && !e.animando;
+  let quadroRaf = 0;
+  const pedirDesenho = () => {
+    quadroRaf ||= requestAnimationFrame(() => {
+      quadroRaf = 0;
+      desenhar();
+    });
+  };
+  function desenhar(lista = itens()) {
+    view.itens.replaceChildren(...lista.map((i) => desenharItem(i, visao())));
+    desenharSelecao();
+  }
+  function desenharSelecao() {
+    const item = e.sel && achar(e.sel);
+    const escala = 1 / (view.svg.getScreenCTM()?.a || 1);
+    camadaSel.replaceChildren(...item && editavel() ? [alcas(item, { upm: view.upm, escala: limitar(escala, 0.6, 2) })] : []);
+  }
+  function selecionar(id) {
+    e.sel = id;
+    desenharSelecao();
+    montarInspetor();
+  }
+  let timerSalvar = 0, sujo = null, filaSalvar = Promise.resolve();
+  function agendarSalvar() {
+    if (!coach || !e.quadro) return;
+    sujo = e.quadro;
+    clearTimeout(timerSalvar);
+    timerSalvar = setTimeout(salvar, 700);
+  }
+  function salvar() {
+    clearTimeout(timerSalvar);
+    const q = sujo;
+    sujo = null;
+    if (!q) return filaSalvar;
+    filaSalvar = filaSalvar.then(async () => {
+      try {
+        const linha2 = { name: q.name, map_id: q.map_id, side: q.side, data: copiar(q.data), updated_at: (/* @__PURE__ */ new Date()).toISOString() };
+        if (q.novo) {
+          await ok(sb.from("boards").insert({ id: q.id, ...linha2 }));
+          q.novo = false;
+          if (!quadros.includes(q)) quadros.unshift(q);
+          if (!e.morto) {
+            montarLateral();
+            montarTopo();
+          }
+        } else await ok(sb.from("boards").update(linha2).eq("id", q.id));
+        q.updated_at = linha2.updated_at;
+      } catch (err) {
+        sujo ||= q;
+        erro(err, "Não foi possível salvar");
+      }
+    });
+    return filaSalvar;
+  }
+  const antesDeSair = (ev) => {
+    if (sujo) {
+      salvar();
+      ev.preventDefault();
+      ev.returnValue = "";
+    }
+  };
+  addEventListener("beforeunload", antesDeSair);
+  let canalQuadro = null, canalId = null, ultimaTransmissao = 0, lobby = null;
+  const transmitir = (event, payload) => {
+    canalQuadro?.send({ type: "broadcast", event, payload });
+  };
+  function transmitirEstado() {
+    if (!coach || !e.quadro) return;
+    const payload = { steps: e.quadro.data.steps, side: e.quadro.side };
+    if (JSON.stringify(payload).length > 2e5) salvar().then(() => transmitir("recarregar", {}));
+    else transmitir("estado", payload);
+  }
+  let ultimoPatch = 0;
+  function transmitirItem(item, forcar) {
+    const agora = performance.now();
+    if (!forcar && agora - ultimoPatch < 70) return;
+    ultimoPatch = agora;
+    transmitir("item", { passo: e.passo, item });
+  }
+  let buscandoCatalogo = false;
+  async function conferirCatalogo() {
+    const falta = e.quadro?.data.steps.some((p) => p.some((i) => i.t === "agent" && !agentePorId(i.agentId) || i.t === "ability" && !habilidadePorId(i.abilityId)));
+    if (!falta || buscandoCatalogo) return;
+    buscandoCatalogo = true;
+    try {
+      await carregarCatalogo();
+      if (!e.morto) desenhar();
+    } catch (err) {
+      console.warn(err);
+    }
+    setTimeout(() => {
+      buscandoCatalogo = false;
+    }, 1e4);
+  }
+  function receberEstado(dados) {
+    if (!e.quadro) return;
+    ultimaTransmissao = Date.now();
+    const lado = e.quadro.side;
+    Object.assign(e.quadro, { side: dados.side, data: normalizar({ data: { steps: dados.steps } }).data });
+    if (lado !== dados.side) aplicarLado();
+    if (e.sel && !achar(e.sel)) e.sel = null;
+    desenhar();
+    montarLateral();
+    montarInspetor();
+    montarPaleta();
+    conferirCatalogo();
+  }
+  const conexao = { lobby: false, quadro: true };
+  function marcarConexao(chave, valor) {
+    if (conexao[chave] === valor) return;
+    conexao[chave] = valor;
+    montarTopo();
+  }
+  async function sincronizar() {
+    try {
+      const estado = await ok(sb.from("live_state").select("*").eq("id", 1).maybeSingle());
+      if (estado && !e.morto) await receberVivo(estado);
+    } catch (err) {
+      console.warn(err);
+    }
+  }
+  const reserva = setInterval(() => {
+    if (coach || conexao.lobby && conexao.quadro) return;
+    sincronizar();
+    if (canalId) recarregarQuadro(canalId);
+  }, 4e3);
+  async function recarregarQuadro(id) {
+    try {
+      const linha2 = await ok(sb.from("boards").select("*").eq("id", id).maybeSingle());
+      if (!linha2 || e.morto || e.quadro?.id !== id || sujo?.id === id) return;
+      Object.assign(e.quadro, normalizar(linha2));
+      aplicarLado();
+      desenhar();
+      montarLateral();
+      montarTopo();
+      conferirCatalogo();
+    } catch (err) {
+      console.warn(err);
+    }
+  }
+  async function assinarQuadro(q) {
+    const id = q && !q.novo ? q.id : q?.id || null;
+    if (id === canalId) return;
+    if (canalQuadro) sairCanal(canalQuadro);
+    canalQuadro = null;
+    canalId = id;
+    if (!id) return;
+    await canaisProntos();
+    if (e.morto || canalId !== id || canalQuadro) return;
+    const canal = sb.channel(`board:${id}`, { config: { private: true } });
+    canal.on("broadcast", { event: "estado" }, ({ payload }) => receberEstado(payload)).on("broadcast", { event: "item" }, ({ payload }) => {
+      const lista = e.quadro?.data.steps[payload.passo];
+      if (!lista) return;
+      ultimaTransmissao = Date.now();
+      const i = lista.findIndex((x) => x.id === payload.item.id);
+      if (i >= 0) lista[i] = payload.item;
+      else lista.push(payload.item);
+      if (payload.passo === e.passo) pedirDesenho();
+    }).on("broadcast", { event: "laser" }, ({ payload }) => mostrarLaser(payload.p, payload.passo)).on("broadcast", { event: "reproduzir" }, () => {
+      if (e.seguir) reproduzir(false);
+    }).on("broadcast", { event: "recarregar" }, () => recarregarQuadro(id));
+    if (!coach) {
+      canal.on("postgres_changes", { event: "UPDATE", schema: "public", table: "boards", filter: `id=eq.${id}` }, () => {
+        if (Date.now() - ultimaTransmissao > 2e3) recarregarQuadro(id);
+      });
+    }
+    canalQuadro = canal;
+    canal.subscribe((status) => {
+      if (canalQuadro !== canal) return;
+      marcarConexao("quadro", status === "SUBSCRIBED");
+      if (status === "SUBSCRIBED" && !coach) recarregarQuadro(id);
+    });
+  }
+  async function iniciarLobby() {
+    await canaisProntos();
+    if (e.morto) return;
+    lobby = sb.channel("lobby", { config: { private: true, presence: { key: sessao.perfil.id } } });
+    lobby.on("presence", { event: "sync" }, () => {
+      online = Object.values(lobby.presenceState()).map((p) => p[0]?.nome).filter(Boolean);
+      montarTopo();
+    }).on("broadcast", { event: "vivo" }, ({ payload }) => receberVivo(payload)).on("postgres_changes", { event: "UPDATE", schema: "public", table: "live_state" }, ({ new: n }) => receberVivo(n)).subscribe((status) => {
+      if (e.morto) return;
+      marcarConexao("lobby", status === "SUBSCRIBED");
+      if (status === "SUBSCRIBED") {
+        lobby.track({ nome: sessao.perfil.username });
+        if (!coach) sincronizar();
+      }
+      if (status === "CHANNEL_ERROR") console.warn("Tempo real indisponível. Confira as políticas do SQL principal.");
+    });
+  }
+  let online = [];
+  async function receberVivo(novo) {
+    const mudou = novo.board_id !== aoVivo.board_id || novo.step !== aoVivo.step;
+    aoVivo = { ...aoVivo, board_id: novo.board_id, step: novo.step };
+    if (!mudou) return;
+    if (!coach && e.seguir) await irParaVivo();
+    montarTopo();
+  }
+  async function irParaVivo() {
+    if (!aoVivo.board_id) return;
+    if (e.quadro?.id !== aoVivo.board_id) {
+      try {
+        const linha2 = await ok(sb.from("boards").select("*").eq("id", aoVivo.board_id).maybeSingle());
+        if (!linha2 || e.morto) return;
+        const q = normalizar(linha2);
+        const i = quadros.findIndex((x) => x.id === q.id);
+        if (i >= 0) quadros[i] = q;
+        else quadros.unshift(q);
+        abrir(q, aoVivo.step);
+      } catch (err) {
+        erro(err, "Não foi possível abrir a transmissão");
+      }
+    } else if (e.passo !== aoVivo.step) irPasso(aoVivo.step, false);
+  }
+  async function publicarVivo(board_id, step) {
+    aoVivo = { ...aoVivo, board_id, step };
+    lobby?.send({ type: "broadcast", event: "vivo", payload: { board_id, step } });
+    try {
+      await ok(sb.from("live_state").update({ board_id, step, updated_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("id", 1));
+    } catch (err) {
+      erro(err, "Falha na transmissão");
+    }
+    montarTopo();
+  }
+  async function alternarVivo() {
+    if (!e.quadro) return;
+    if (aoVivo.board_id === e.quadro.id) return publicarVivo(null, 0);
+    if (e.quadro.novo) sujo = e.quadro;
+    await salvar();
+    if (!e.quadro.novo) await publicarVivo(e.quadro.id, e.passo);
+  }
+  let timerLaser = 0;
+  function mostrarLaser(p, passo) {
+    if (passo !== e.passo) return;
+    camadaLaser.replaceChildren(s("circle", { class: "laser", cx: p[0], cy: p[1], r: 9 }));
+    clearTimeout(timerLaser);
+    timerLaser = setTimeout(() => camadaLaser.replaceChildren(), 900);
+  }
+  const foto = () => JSON.stringify(e.quadro.data.steps);
+  function guardar(anterior = foto()) {
+    e.desfazer.push(anterior);
+    if (e.desfazer.length > 60) e.desfazer.shift();
+    e.refazer = [];
+  }
+  function confirmarMudanca() {
+    desenhar();
+    agendarSalvar();
+    transmitirEstado();
+    montarLateral();
+    montarInspetor();
+    montarPaleta();
+  }
+  function alterar(fn) {
+    if (!editavel() || !e.quadro) return;
+    guardar();
+    fn(itens());
+    confirmarMudanca();
+  }
+  function voltar(de, para) {
+    if (!editavel() || !de.length) return;
+    para.push(foto());
+    e.quadro.data.steps = JSON.parse(de.pop());
+    if (e.sel && !achar(e.sel)) e.sel = null;
+    confirmarMudanca();
+  }
+  const remover = (id) => alterar((lista) => {
+    const i = lista.findIndex((x) => x.id === id);
+    if (i >= 0) lista.splice(i, 1);
+    if (e.sel === id) e.sel = null;
+  });
+  function adicionar(item) {
+    item.id ||= uid();
+    alterar((lista) => lista.push(item));
+    return item;
+  }
+  function criarAgente(agenteId, p) {
+    adicionar({ t: "agent", agentId: agenteId, team: e.time, x: p[0], y: p[1] });
+  }
+  function criarHabilidade(habId, p) {
+    const hab = habilidadePorId(habId);
+    if (!hab) return;
+    const item = { id: uid(), t: "ability", abilityId: habId, team: e.time, x: p[0], y: p[1], rot: 0 };
+    const m = medidas(item, hab);
+    if (hab.shape === "pair") {
+      item.x2 = p[0] + m.length * view.upm * 0.6;
+      item.y2 = p[1];
+    }
+    if (hab.shape === "path") item.points = [[p[0], p[1]], [p[0], p[1] - m.length * view.upm * 0.4]];
+    adicionar(item);
+    escolherFerramenta("mover");
+    selecionar(item.id);
+    if (hab.shape === "path") toast('Para desenhar o trajeto, use "Desenhar trajeto" no painel à direita.');
+  }
+  view.aoApertar = (ev, p) => {
+    if (!e.quadro || !editavel()) return null;
+    if (e.armado) {
+      const a = e.armado;
+      if (a.tipo === "agente") criarAgente(a.id, p);
+      else criarHabilidade(a.id, p);
+      if (!ev.shiftKey) armar(null);
+      return {};
+    }
+    if (e.desenhandoTrajeto) {
+      const item2 = achar(e.desenhandoTrajeto);
+      e.desenhandoTrajeto = null;
+      if (item2) {
+        const antes2 = foto();
+        const max = medidas(item2, habilidadePorId(item2.abilityId)).length * view.upm;
+        item2.x = p[0];
+        item2.y = p[1];
+        item2.points = [p];
+        return {
+          mover: (_, q) => {
+            estender(item2.points, q, max);
+            pedirDesenho();
+            transmitirItem(item2);
+          },
+          soltar: () => {
+            if (item2.points.length < 2) item2.points.push([p[0], p[1] - 20]);
+            guardar(antes2);
+            confirmarMudanca();
+            atualizarCursor();
+          }
+        };
+      }
+    }
+    const f = e.ferramenta;
+    if (f === "pan") return null;
+    if (f === "laser") {
+      const apontar = (q) => {
+        mostrarLaser(q, e.passo);
+        transmitir("laser", { p: q, passo: e.passo });
+      };
+      apontar(p);
+      let t = 0;
+      return { mover: (_, q) => {
+        if (performance.now() - t > 50) {
+          t = performance.now();
+          apontar(q);
+        }
+      } };
+    }
+    if (f === "borracha") {
+      const antes2 = foto();
+      let apagou = false;
+      const apagar = (x, y) => {
+        const id2 = document.elementFromPoint(x, y)?.closest("[data-id]")?.getAttribute("data-id");
+        const i = itens().findIndex((it) => it.id === id2);
+        if (i >= 0) {
+          itens().splice(i, 1);
+          apagou = true;
+          desenhar();
+        }
+      };
+      apagar(ev.clientX, ev.clientY);
+      return {
+        mover: (m) => apagar(m.clientX, m.clientY),
+        soltar: () => {
+          if (apagou) {
+            guardar(antes2);
+            e.sel = null;
+            confirmarMudanca();
+          }
+        }
+      };
+    }
+    if (["pen", "line", "arrow", "rect", "circle"].includes(f)) {
+      const antes2 = foto();
+      const item2 = { id: uid(), t: f, color: e.cor, width: e.traco, points: f === "pen" ? [p] : [p, p] };
+      itens().push(item2);
+      return {
+        mover: (_, q) => {
+          if (f === "pen") estender(item2.points, q);
+          else item2.points[1] = q;
+          pedirDesenho();
+          transmitirItem(item2);
+        },
+        soltar: (_, cancelado) => {
+          const curto = item2.points.length < 2 || f !== "pen" && Math.hypot(item2.points[1][0] - p[0], item2.points[1][1] - p[1]) < 6;
+          if (cancelado || curto) {
+            itens().splice(itens().indexOf(item2), 1);
+            desenhar();
+            transmitirEstado();
+            return;
+          }
+          guardar(antes2);
+          confirmarMudanca();
+        }
+      };
+    }
+    if (f === "regua") {
+      const linha2 = s("path", { stroke: "#ffc83d", "stroke-width": 3, "stroke-dasharray": "8 6" });
+      const texto2 = s("text", { fill: "#ffc83d", "font-size": 18, "font-weight": 700, stroke: "#000", "stroke-width": 4, "text-anchor": "middle" });
+      camadaLaser.replaceChildren(linha2, texto2);
+      return {
+        mover: (_, q) => {
+          linha2.setAttribute("d", `M${p} L${q}`);
+          texto2.setAttribute("x", q[0]);
+          texto2.setAttribute("y", q[1] - 14);
+          texto2.setAttribute("transform", `rotate(${-view.angulo} ${q[0]} ${q[1]})`);
+          texto2.textContent = `${(Math.hypot(q[0] - p[0], q[1] - p[1]) / view.upm).toFixed(1)} m`;
+        },
+        soltar: () => setTimeout(() => camadaLaser.replaceChildren(), 1500)
+      };
+    }
+    if (f === "texto") {
+      perguntar("Texto no mapa").then((texto2) => {
+        if (texto2) adicionar({ t: "text", x: p[0], y: p[1], text: texto2.slice(0, 200), color: e.cor, size: 20 });
+        escolherFerramenta("mover");
+      });
+      return {};
+    }
+    if (f === "spike" || f === "ping") {
+      adicionar({ t: f, x: p[0], y: p[1], color: e.cor });
+      return {};
+    }
+    const alca = ev.target.closest("[data-alca]")?.getAttribute("data-alca");
+    const id = alca ? e.sel : ev.target.closest("[data-id]")?.getAttribute("data-id");
+    const item = id && achar(id);
+    if (!item) {
+      selecionar(null);
+      return null;
+    }
+    selecionar(id);
+    const antes = foto();
+    let ultimo = p, moveu = false;
+    return {
+      mover: (m, q) => {
+        if (!moveu && Math.hypot(q[0] - p[0], q[1] - p[1]) < 2) return;
+        moveu = true;
+        if (alca === "girar") {
+          let a = anguloPara([item.x, item.y], q);
+          if (m.shiftKey) a = Math.round(a / 15) * 15;
+          item.rot = Math.round((a + 360) % 360);
+        } else if (alca === "ponta") {
+          const max = medidas(item, habilidadePorId(item.abilityId)).length * view.upm;
+          const d = Math.hypot(q[0] - item.x, q[1] - item.y);
+          const k = d > max ? max / d : 1;
+          item.x2 = item.x + (q[0] - item.x) * k;
+          item.y2 = item.y + (q[1] - item.y) * k;
+        } else if (alca === "tamanho") {
+          const w = Math.max(30, Math.abs(q[0] - item.x) * 2);
+          item.h = (item.h || 120) * (w / (item.w || 160));
+          item.w = w;
+        } else {
+          mover(item, q[0] - ultimo[0], q[1] - ultimo[1]);
+          ultimo = q;
+          lixeira?.classList.toggle("sobre", sobreLixeira(m));
+        }
+        pedirDesenho();
+        transmitirItem(item);
+      },
+      soltar: (m, cancelado) => {
+        lixeira?.classList.remove("sobre");
+        if (!moveu) return;
+        if (!alca && !cancelado && sobreLixeira(m)) {
+          e.quadro.data.steps[e.passo] = itens().filter((i) => i !== item);
+          e.sel = null;
+        }
+        guardar(antes);
+        confirmarMudanca();
+      }
+    };
+  };
+  function sobreLixeira(ev) {
+    const r = lixeira?.getBoundingClientRect();
+    return !!r && ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom;
+  }
+  function arrastavel(el, caminhoImg, rotulo, dados) {
+    el.addEventListener("pointerdown", (ev) => {
+      if (ev.button !== 0 || !editavel()) return;
+      const ini = [ev.clientX, ev.clientY];
+      let sombra = null;
+      const mexer = (m) => {
+        if (!sombra) {
+          if (Math.hypot(m.clientX - ini[0], m.clientY - ini[1]) < 8) return;
+          sombra = h("div", { class: "fantasma-arraste" }, caminhoImg ? img(caminhoImg) : rotulo);
+          document.body.append(sombra);
+        }
+        sombra.style.left = `${m.clientX}px`;
+        sombra.style.top = `${m.clientY}px`;
+      };
+      const fim = (m) => {
+        removeEventListener("pointermove", mexer);
+        removeEventListener("pointerup", fim);
+        removeEventListener("pointercancel", fim);
+        if (!sombra) return;
+        sombra.remove();
+        el.dataset.arrastou = "1";
+        setTimeout(() => delete el.dataset.arrastou, 50);
+        if (m.type !== "pointerup" || !e.quadro || !view.dentro(m.clientX, m.clientY)) return;
+        const p = view.ponto(m.clientX, m.clientY);
+        if (dados.tipo === "agente") criarAgente(dados.id, p);
+        else criarHabilidade(dados.id, p);
+      };
+      addEventListener("pointermove", mexer);
+      addEventListener("pointerup", fim);
+      addEventListener("pointercancel", fim);
+    });
+  }
+  function irPasso(n, propagar = true) {
+    pararAnimacao();
+    e.passo = limitar(n, 0, 9);
+    e.sel = null;
+    e.desfazer = [];
+    e.refazer = [];
+    e.desenhandoTrajeto = null;
+    desenhar();
+    montarLateral();
+    montarInspetor();
+    montarPaleta();
+    montarAviso();
+    if (propagar && coach && aoVivo.board_id === e.quadro?.id) publicarVivo(e.quadro.id, e.passo);
+  }
+  function pararAnimacao() {
+    if (!e.animando) return;
+    cancelAnimationFrame(e.animando.raf);
+    e.animando = null;
+  }
+  function reproduzir(propagar = true) {
+    if (e.animando) {
+      pararAnimacao();
+      desenhar();
+      montarLateral();
+      return;
+    }
+    if (!e.quadro) return;
+    const passos = e.quadro.data.steps;
+    const ultimo = passos.reduce((u, p, i) => p.length ? i : u, 0);
+    if (!ultimo) return toast("Monte pelo menos dois passos para reproduzir.");
+    let de = e.passo >= ultimo ? 0 : e.passo;
+    if (propagar && coach) transmitir("reproduzir", {});
+    e.sel = null;
+    montarInspetor();
+    const anim = e.animando = { raf: 0 };
+    let inicio = null;
+    const quadroAnim = (t) => {
+      if (e.animando !== anim) return;
+      inicio ??= t;
+      const dur = 1e3 / e.velocidade, pausa = 500 / e.velocidade;
+      const k = Math.min(1, (t - inicio) / dur);
+      const suave = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
+      const antes = new Map(passos[de].map((i) => [i.id, i]));
+      desenhar(passos[de + 1].map((alvo) => {
+        const a = antes.get(alvo.id);
+        if (!a || alvo.x === void 0) return alvo;
+        const mix = (x, y) => x + (y - x) * suave;
+        const dx = mix(a.x, alvo.x) - alvo.x, dy = mix(a.y, alvo.y) - alvo.y;
+        const c = copiar(alvo);
+        mover(c, dx, dy);
+        return c;
+      }));
+      if (t - inicio > dur + pausa) {
+        de++;
+        e.passo = de;
+        inicio = null;
+        montarLateral();
+        if (de >= ultimo) {
+          e.animando = null;
+          desenhar();
+          montarLateral();
+          return;
+        }
+      }
+      anim.raf = requestAnimationFrame(quadroAnim);
+    };
+    e.passo = de;
+    montarLateral();
+    anim.raf = requestAnimationFrame(quadroAnim);
+  }
+  function quadroNovo(mapId, nome) {
+    return { id: crypto.randomUUID(), name: nome, map_id: mapId, side: "attack", data: { steps: passosVazios() }, novo: true };
+  }
+  function aplicarLado() {
+    view.girar((view.mapa?.rotation || 0) + (e.quadro?.side === "defense" ? 180 : 0) + giroExtra);
+  }
+  let giroExtra = 0;
+  function abrir(q, passo = 0) {
+    salvar();
+    pararAnimacao();
+    const anterior = e.quadro;
+    e.quadro = q;
+    e.passo = passo;
+    e.sel = null;
+    e.desfazer = [];
+    e.refazer = [];
+    e.armado = null;
+    e.desenhandoTrajeto = null;
+    if (q) {
+      if (view.mapa?.id !== q.map_id) {
+        view.definirMapa(mapaPorId(q.map_id));
+        view.centralizar();
+      }
+      localStorage.setItem("vt-mapa", q.map_id);
+    }
+    aplicarLado();
+    assinarQuadro(q);
+    camadaLaser.replaceChildren();
+    desenhar();
+    montarTudo();
+    if (coach && anterior && q && anterior.id !== q.id && aoVivo.board_id === anterior.id) {
+      if (q.novo) {
+        sujo = q;
+      }
+      salvar().then(() => {
+        if (!q.novo) publicarVivo(q.id, e.passo);
+      });
+    }
+  }
+  function abrirMapa(mapId) {
+    const existente = quadros.find((q) => q.map_id === mapId);
+    view.definirMapa(mapaPorId(mapId));
+    view.centralizar();
+    if (existente) abrir(existente);
+    else abrir(coach ? quadroNovo(mapId, `${mapaPorId(mapId).name} — plano 1`) : null);
+  }
+  async function novoQuadro(base) {
+    const mapId = e.quadro?.map_id || view.mapa.id;
+    const nome = await perguntar(
+      base ? "Nome da cópia" : "Nome do planejamento",
+      base ? `${base.name} (cópia)` : `${mapaPorId(mapId).name} — plano ${quadros.filter((q2) => q2.map_id === mapId).length + 1}`
+    );
+    if (!nome) return;
+    const q = quadroNovo(mapId, nome);
+    if (base) {
+      q.data = copiar(base.data);
+      q.side = base.side;
+    }
+    quadros.unshift(q);
+    abrir(q);
+    sujo = q;
+    await salvar();
+  }
+  async function listarQuadros() {
+    if (!coach) {
+      try {
+        const frescos = (await ok(sb.from("boards").select("*").order("updated_at", { ascending: false }))).map(normalizar);
+        quadros = frescos.map((q) => q.id === e.quadro?.id ? e.quadro : q);
+      } catch (err) {
+        erro(err, "Não foi possível atualizar a lista");
+      }
+    }
+    const corpo = h("div", { class: "lista" });
+    const m = modal("Planejamentos salvos", corpo);
+    const preencher = () => {
+      corpo.replaceChildren(...quadros.length ? quadros.map((q) => h(
+        "div",
+        { class: "fileira" },
+        h(
+          "button",
+          { class: `item-lista ${q === e.quadro ? "ativo" : ""}`, style: "flex:1", onclick: () => {
+            e.seguir = false;
+            m.fechar();
+            abrir(q);
+          } },
+          h("div", null, h("strong", null, q.name), h("small", null, `${mapaPorId(q.map_id)?.name || "?"}${aoVivo.board_id === q.id ? " · AO VIVO" : ""}`))
+        ),
+        coach && btnIcone("editar", "Renomear", async () => {
+          const nome = await perguntar("Renomear", q.name);
+          if (!nome) return;
+          q.name = nome;
+          sujo = q;
+          await salvar();
+          preencher();
+          montarTopo();
+          montarLateral();
+        }),
+        coach && btnIcone("lixo", "Excluir", async () => {
+          if (!await confirmar(`Excluir "${q.name}"? Não dá para desfazer.`, "Excluir")) return;
+          try {
+            if (sujo === q) {
+              sujo = null;
+              clearTimeout(timerSalvar);
+            }
+            await filaSalvar;
+            if (!q.novo) await ok(sb.from("boards").delete().eq("id", q.id));
+            quadros = quadros.filter((x) => x !== q);
+            if (aoVivo.board_id === q.id) await publicarVivo(null, 0);
+            if (e.quadro === q) {
+              e.quadro = null;
+              abrirMapa(q.map_id);
+            }
+            preencher();
+          } catch (err) {
+            erro(err, "Não foi possível excluir");
+          }
+        })
+      )) : [h("p", null, "Nenhum planejamento salvo ainda.")]);
+    };
+    preencher();
+  }
+  function atualizarCursor() {
+    const f = e.ferramenta;
+    view.svg.setAttribute("class", `mapa ${editavel() ? "editavel" : ""} ${e.armado || e.desenhandoTrajeto || ["laser", "regua", "texto", "spike", "ping"].includes(f) ? "mirar" : ["pen", "line", "arrow", "rect", "circle"].includes(f) ? "desenhar" : f === "borracha" ? "apagar" : f === "pan" || !coach ? "mover" : ""}`);
+  }
+  function escolherFerramenta(f) {
+    e.ferramenta = f;
+    e.armado = null;
+    e.desenhandoTrajeto = null;
+    if (f !== "mover") selecionar(null);
+    atualizarCursor();
+    montarLateral();
+    montarPaleta();
+  }
+  function armar(a) {
+    e.armado = a;
+    atualizarCursor();
+    montarPaleta();
+  }
+  function enviarImagem() {
+    const entrada = h("input", { type: "file", accept: "image/png,image/jpeg,image/webp,image/gif" });
+    entrada.onchange = async () => {
+      const arq = entrada.files[0];
+      if (!arq) return;
+      try {
+        toast("Enviando imagem…");
+        const caminho2 = await enviar(arq, "quadros");
+        const el = new Image();
+        el.src = await urlDe(caminho2);
+        await el.decode();
+        const w = 220;
+        adicionar({ t: "image", path: caminho2, x: TAM / 2, y: TAM / 2, w, h: Math.round(w * el.naturalHeight / el.naturalWidth), rot: 0 });
+        escolherFerramenta("mover");
+      } catch (err) {
+        erro(err, "Falha no envio");
+      }
+    };
+    entrada.click();
+  }
+  function montarLateral() {
+    const q = e.quadro;
+    const rolagem = lateral.scrollTop;
+    const mapId = q?.map_id || view.mapa?.id;
+    const lado = q?.side || "attack";
+    const ferramenta = (id, ic, titulo, acao) => btnIcone(ic, titulo, acao || (() => escolherFerramenta(id)), e.ferramenta === id ? "ativo" : "");
+    const apagarTipo = (ic, titulo, tipos) => btnIcone(ic, titulo, () => alterar(() => {
+      e.quadro.data.steps[e.passo] = itens().filter((i) => !tipos.includes(i.t));
+      e.sel = null;
+    }), "escuro");
+    lateral.replaceChildren(...[
+      h(
+        "div",
+        { class: "cartao-mapa" },
+        h(
+          "select",
+          { "aria-label": "Mapa", value: mapId, onchange: (ev) => {
+            e.seguir = false;
+            abrirMapa(ev.target.value);
+          } },
+          opcoes(mapas.map((m) => [m.id, m.name]))
+        ),
+        h("button", { class: `btn-lado ${lado}`, title: coach ? "Trocar lado" : "Lado atual", disabled: !coach || !q, onclick: () => {
+          q.side = lado === "attack" ? "defense" : "attack";
+          aplicarLado();
+          desenhar();
+          agendarSalvar();
+          transmitirEstado();
+          montarLateral();
+        } }, icone("trocar"), h("span", null, lado === "attack" ? "Ataque" : "Defesa"))
+      ),
+      h("h3", null, "Sequência"),
+      h("div", { class: "passos" }, Array.from({ length: 10 }, (_, i) => h("button", {
+        class: `${i === e.passo ? "ativo" : ""} ${q?.data.steps[i].length ? "cheio" : ""}`,
+        onclick: () => {
+          if (!coach) e.seguir = false;
+          irPasso(i);
+          montarTopo();
+        }
+      }, i + 1))),
+      h(
+        "div",
+        { class: "fileira" },
+        btnIcone(e.animando ? "pausa" : "play", "Reproduzir sequência", () => {
+          if (!coach) {
+            e.seguir = false;
+            montarTopo();
+          }
+          reproduzir();
+        }, "ativo"),
+        h(
+          "select",
+          { "aria-label": "Velocidade", value: String(e.velocidade), onchange: (ev) => {
+            e.velocidade = Number(ev.target.value);
+          } },
+          opcoes([["0.5", "Lento"], ["1", "Normal"], ["2", "Rápido"]])
+        )
+      ),
+      coach && e.passo > 0 && q && !q.data.steps[e.passo].length && h("button", { class: "btn fantasma", onclick: () => {
+        const origem = q.data.steps.slice(0, e.passo).reverse().find((p) => p.length);
+        if (!origem) return toast("Não há passo anterior para copiar.");
+        alterar((lista) => lista.push(...copiar(origem)));
+      } }, icone("copiar"), "Copiar passo anterior"),
+      coach && [
+        h("h3", null, "Ferramentas"),
+        h(
+          "div",
+          { class: "ferramentas" },
+          ferramenta("mover", "mouse", "Selecionar e mover (V)"),
+          ferramenta("pan", "mao", "Arrastar o mapa (H)"),
+          ferramenta("pen", "lapis", "Desenho livre (P)"),
+          ferramenta("line", "linha", "Linha (L)"),
+          ferramenta("arrow", "seta", "Seta (A)"),
+          ferramenta("rect", "retangulo", "Retângulo"),
+          ferramenta("circle", "circulo", "Círculo"),
+          ferramenta("borracha", "borracha", "Borracha (E)"),
+          ferramenta("texto", "texto", "Texto (T)"),
+          ferramenta("imagem", "imagem", "Inserir imagem", enviarImagem),
+          ferramenta("spike", "alvo", "Marcar Spike"),
+          ferramenta("ping", "estrela", "Ping de atenção"),
+          ferramenta("regua", "regua", "Régua em metros (M)"),
+          ferramenta("laser", "laser", "Apontador ao vivo (K)"),
+          btnIcone("desfazer", "Desfazer (Ctrl+Z)", () => voltar(e.desfazer, e.refazer), "escuro"),
+          btnIcone("refazer", "Refazer (Ctrl+Y)", () => voltar(e.refazer, e.desfazer), "escuro")
+        ),
+        h("div", { class: "fileira" }, CORES.map((c) => h("button", {
+          class: `cor ${e.cor === c ? "ativo" : ""}`,
+          style: `background:${c}`,
+          "aria-label": `Cor ${c}`,
+          onclick: () => {
+            e.cor = c;
+            montarLateral();
+          }
+        })), h(
+          "select",
+          { "aria-label": "Espessura", value: String(e.traco), onchange: (ev) => {
+            e.traco = Number(ev.target.value);
+          } },
+          opcoes([["2", "Fino"], ["4", "Médio"], ["8", "Grosso"]])
+        )),
+        h("h3", null, "Apagar"),
+        h("button", { class: "btn", onclick: async () => {
+          if (q && await confirmar("Apagar os 10 passos deste planejamento?", "Apagar tudo")) {
+            alterar(() => {
+              q.data.steps = passosVazios();
+              e.sel = null;
+            });
+            e.desfazer = [];
+          }
+        } }, "Tudo"),
+        h("button", { class: "btn fantasma", onclick: () => alterar(() => {
+          q.data.steps[e.passo] = [];
+          e.sel = null;
+        }) }, `Passo ${e.passo + 1}`),
+        h(
+          "div",
+          { class: "fileira" },
+          apagarTipo("alvo", "Apagar agentes deste passo", ["agent"]),
+          apagarTipo("circulo", "Apagar habilidades deste passo", ["ability", "spike", "ping"]),
+          apagarTipo("lapis", "Apagar desenhos deste passo", ["pen", "line", "arrow", "rect", "circle"]),
+          apagarTipo("texto", "Apagar textos deste passo", ["text"]),
+          apagarTipo("imagem", "Apagar imagens deste passo", ["image"])
+        )
+      ],
+      !coach && h("p", { class: "sub" }, "Você está no modo espectador. Role para dar zoom e arraste para mover o mapa.")
+    ].flat(Infinity).filter(Boolean));
+    lateral.scrollTop = rolagem;
+  }
+  function montarTopo() {
+    if (e.morto) return;
+    const q = e.quadro;
+    const vivoAqui = q && aoVivo.board_id === q.id;
+    lixeira = coach ? h("div", { class: "lixeira", title: "Arraste um item até aqui para apagar" }, icone("lixo")) : null;
+    barraTopo.replaceChildren(...[
+      btnIcone("pasta", "Planejamentos salvos", listarQuadros),
+      coach && btnIcone("mais", "Novo planejamento", () => novoQuadro()),
+      coach && btnIcone("copiar", "Duplicar planejamento", () => q && novoQuadro(q)),
+      coach && btnIcone("salvar", "Salvar agora (Ctrl+S)", async () => {
+        if (!q) return;
+        sujo = q;
+        await salvar();
+        if (!sujo) toast("Salvo.");
+      }),
+      btnIcone("camera", "Baixar PNG", () => exportarPng(view, q?.name || "mapa").catch((err) => erro(err, "Falha ao exportar"))),
+      btnIcone("girar", "Girar o mapa 90° (só na sua tela)", () => {
+        giroExtra = (giroExtra + 90) % 360;
+        aplicarLado();
+        desenhar();
+      }),
+      btnIcone("centro", "Centralizar", () => {
+        view.centralizar();
+        desenharSelecao();
+      }),
+      btnIcone("nomes", "Nomes das regiões", () => {
+        view.mostrarNomes = !view.mostrarNomes;
+        localStorage.setItem("vt-nomes", view.mostrarNomes ? "1" : "0");
+        view.desenharNomes();
+        montarTopo();
+      }, view.mostrarNomes ? "" : "escuro"),
+      btnIcone("olho", "Nomes dos agentes", () => {
+        nomesAgentes = !nomesAgentes;
+        desenhar();
+        montarTopo();
+      }, nomesAgentes ? "" : "escuro"),
+      coach && btnIcone("aovivo", vivoAqui ? "Parar transmissão" : "Transmitir ao vivo para os Agentes", alternarVivo, vivoAqui ? "ativo" : ""),
+      vivoAqui && h("span", { class: "pilula vivo" }, `AO VIVO · ${Math.max(0, online.length - 1)} assistindo`),
+      !coach && h("button", { class: `btn ${e.seguir ? "ativo" : "fantasma"}`, onclick: async () => {
+        e.seguir = !e.seguir;
+        montarTopo();
+        if (e.seguir) await irParaVivo();
+      } }, e.seguir ? "Seguindo o Coach" : "Seguir o Coach"),
+      !coach && !aoVivo.board_id && h("span", { class: "pilula" }, "Sem transmissão agora"),
+      h("span", { class: `pilula rt ${conexao.lobby && conexao.quadro ? "on" : ""}`, role: "status" }, conexao.lobby && conexao.quadro ? "Tempo real conectado" : "Reconectando…"),
+      q && h("span", { class: "pilula", title: online.length ? `Online: ${online.join(", ")}` : "" }, q.name),
+      coach && h("span", { class: "empurra" }),
+      lixeira
+    ].filter(Boolean));
+  }
+  function montarPaleta() {
+    if (!coach) return;
+    const rolagem = paleta.querySelector(".rolagem-x")?.scrollLeft || 0;
+    const noMapa = new Set(itens().map((i) => i.t === "agent" ? i.agentId : i.t === "ability" ? habilidadePorId(i.abilityId)?.agent_id : null));
+    const lista = catalogo.agentes.filter((a) => a.active && (e.filtro === "todos" || (e.filtro === "mapa" ? noMapa.has(a.id) : a.role === e.filtro)));
+    const rolo = h("div", { class: "rolagem-x" }, lista.map((a) => {
+      const botao = h("button", { class: `agente-btn ${e.agente === a.id ? "ativo" : ""}`, title: a.name, style: `border-bottom-color:${a.color}`, onclick: () => {
+        if (botao.dataset.arrastou) return;
+        e.agente = e.agente === a.id ? null : a.id;
+        armar(null);
+      } }, a.icon_path ? img(a.icon_path, { alt: a.name }) : a.name);
+      arrastavel(botao, a.icon_path, a.name, { tipo: "agente", id: a.id });
+      return botao;
+    }), !lista.length && h("span", { class: "sub" }, catalogo.agentes.length ? "Nenhum agente neste filtro." : "Cadastre agentes no Painel Coach."));
+    paleta.replaceChildren(
+      h(
+        "div",
+        { class: "filtros" },
+        h(
+          "select",
+          { "aria-label": "Filtro de agentes", value: e.filtro, onchange: (ev) => {
+            e.filtro = ev.target.value;
+            montarPaleta();
+          } },
+          opcoes([["todos", "Todos"], ["mapa", "No mapa"], ...FUNCOES])
+        ),
+        h(
+          "button",
+          { class: "btn", style: `background:${COR_TIME[e.time]}`, onclick: () => {
+            e.time = e.time === "ally" ? "enemy" : "ally";
+            montarPaleta();
+          } },
+          e.time === "ally" ? "Aliado" : "Inimigo"
+        )
+      ),
+      rolo
+    );
+    rolo.scrollLeft = rolagem;
+    const agente = agentePorId(e.agente);
+    barraHab.hidden = !agente;
+    if (!agente) return;
+    const botaoHab = (tipo, id, caminhoImg, rotulo, titulo) => {
+      const b = h("button", { class: `hab-btn ${e.armado?.id === id ? "btn ativo" : ""}`, title: `${titulo} — arraste ou clique e depois clique no mapa`, onclick: () => {
+        if (!b.dataset.arrastou) armar(e.armado?.id === id ? null : { tipo, id });
+      } }, caminhoImg ? img(caminhoImg) : h("strong", null, rotulo), h("small", null, titulo));
+      arrastavel(b, caminhoImg, rotulo, { tipo, id });
+      return b;
+    };
+    barraHab.replaceChildren(
+      botaoHab("agente", agente.id, agente.icon_path, agente.name[0], agente.name),
+      ...habilidadesDe(agente.id).filter((a) => a.slot !== "P").map((a) => botaoHab("hab", a.id, a.icon_path, a.slot, a.name))
+    );
+  }
+  function montarInspetor() {
+    const item = e.sel && achar(e.sel);
+    inspetor.hidden = !item || !editavel();
+    if (inspetor.hidden) return;
+    const hab = item.t === "ability" ? habilidadePorId(item.abilityId) : null;
+    const nomes = { agent: agentePorId(item.agentId)?.name, ability: hab?.name || "Habilidade removida", text: "Texto", image: "Imagem", spike: "Spike", ping: "Ping" };
+    const deslizante = (rotulo, chave, valor, min, max, passo, unidade) => {
+      const saida = h("span", null, `${rotulo}: ${Math.round(valor * 10) / 10}${unidade}`);
+      let antes = null;
+      return h("label", { class: "campo" }, saida, h("input", {
+        type: "range",
+        min,
+        max,
+        step: passo,
+        value: valor,
+        oninput: (ev) => {
+          antes ??= foto();
+          const alvo = achar(item.id);
+          if (!alvo) return;
+          alvo[chave] = Number(ev.target.value);
+          saida.textContent = `${rotulo}: ${ev.target.value}${unidade}`;
+          desenhar();
+          transmitirItem(alvo);
+        },
+        onchange: () => {
+          if (antes) guardar(antes);
+          antes = null;
+          agendarSalvar();
+          transmitirEstado();
+        }
+      }));
+    };
+    const controles = [h("strong", null, nomes[item.t] || "Desenho")];
+    if (item.t === "agent" || item.t === "ability") {
+      controles.push(h(
+        "button",
+        { class: "btn", style: `background:${COR_TIME[item.team]}`, onclick: () => alterar(() => {
+          item.team = item.team === "ally" ? "enemy" : "ally";
+        }) },
+        item.team === "enemy" ? "Inimigo" : "Aliado"
+      ));
+    }
+    if (item.t === "ability" && hab) {
+      const m = medidas(item, hab);
+      const campos = CAMPOS_FORMATO[hab.shape] || [];
+      if (["wall", "rect", "cone", "line", "image"].includes(hab.shape)) controles.push(deslizante("Rotação", "rot", item.rot || 0, 0, 359, 1, "°"));
+      const maximo = Number(hab.config?.length) || m.length;
+      if (hab.config?.adjustable && campos.includes("length") && !["path", "pair"].includes(hab.shape)) controles.push(deslizante("Comprimento", "length", m.length, 1, maximo, 0.5, " m"));
+      if (hab.shape === "path") controles.push(h("button", { class: "btn", onclick: () => {
+        e.desenhandoTrajeto = item.id;
+        atualizarCursor();
+        toast(`Arraste no mapa (máx. ${m.length} m).`);
+      } }, "Desenhar trajeto"));
+      const infos = [
+        campos.includes("radius") && `Raio ${m.radius} m`,
+        campos.includes("length") && `Comprimento ${m.length} m`,
+        hab.config?.max_range && `Alcance ${hab.config.max_range} m`,
+        hab.config?.charges && `Cargas ${hab.config.charges}`
+      ].filter(Boolean).join(" · ");
+      if (infos) controles.push(h("small", { class: "sub" }, infos));
+      if (hab.notes) controles.push(h("small", null, hab.notes));
+    }
+    if (item.t === "text") {
+      controles.push(h("button", { class: "btn fantasma", onclick: async () => {
+        const texto2 = await perguntar("Editar texto", item.text);
+        if (texto2) alterar(() => {
+          item.text = texto2.slice(0, 200);
+        });
+      } }, "Editar texto"), deslizante("Tamanho", "size", item.size || 20, 10, 60, 1, ""));
+    }
+    if (item.t === "text" || item.t === "image") controles.push(deslizante("Rotação", "rot", item.rot || 0, 0, 359, 1, "°"));
+    controles.push(h(
+      "div",
+      { class: "fileira" },
+      h("button", { class: "btn fantasma", onclick: () => duplicar(item) }, "Duplicar"),
+      h("button", { class: "btn perigo", onclick: () => remover(item.id) }, "Apagar")
+    ));
+    inspetor.replaceChildren(...controles);
+  }
+  function duplicar(item) {
+    const novo = copiar(item);
+    novo.id = uid();
+    mover(novo, 22, 22);
+    adicionar(novo);
+    selecionar(novo.id);
+  }
+  function montarAviso() {
+    aviso.replaceChildren(...!e.quadro ? [h("p", null, "Nenhum planejamento neste mapa ainda.")] : []);
+  }
+  function montarTudo() {
+    montarLateral();
+    montarTopo();
+    montarPaleta();
+    montarInspetor();
+    montarAviso();
+    atualizarCursor();
+  }
+  const teclado = (ev) => {
+    if (digitando(ev) || document.querySelector(".modal-fundo") || !coach) return;
+    const k = ev.key.toLowerCase();
+    const item = e.sel && achar(e.sel);
+    if (ev.ctrlKey || ev.metaKey) {
+      if (k === "z") voltar(ev.shiftKey ? e.refazer : e.desfazer, ev.shiftKey ? e.desfazer : e.refazer);
+      else if (k === "y") voltar(e.refazer, e.desfazer);
+      else if (k === "s") {
+        if (e.quadro) {
+          sujo = e.quadro;
+          salvar().then(() => !sujo && toast("Salvo."));
+        }
+      } else if (k === "d" && item) duplicar(item);
+      else return;
+      ev.preventDefault();
+      return;
+    }
+    const atalhos = { v: "mover", h: "pan", p: "pen", l: "line", a: "arrow", e: "borracha", t: "texto", m: "regua", k: "laser" };
+    if ((k === "delete" || k === "backspace") && item) {
+      remover(item.id);
+      ev.preventDefault();
+    } else if (k === "escape") {
+      armar(null);
+      selecionar(null);
+      escolherFerramenta("mover");
+    } else if (k === "r" && item && ["ability", "text", "image"].includes(item.t)) alterar(() => {
+      item.rot = ((item.rot || 0) + (ev.shiftKey ? 345 : 15)) % 360;
+    });
+    else if (atalhos[k]) escolherFerramenta(atalhos[k]);
+  };
+  addEventListener("keydown", teclado);
+  const salvo = localStorage.getItem("vt-mapa");
+  const vivo = quadros.find((q) => q.id === aoVivo.board_id);
+  if (vivo && !coach) abrir(vivo, aoVivo.step);
+  else abrirMapa(mapas.some((m) => m.id === salvo) ? salvo : mapas[0].id);
+  iniciarLobby().catch((err) => console.warn("Tempo real indisponível", err));
+  return () => {
+    salvar();
+    e.morto = true;
+    pararAnimacao();
+    clearInterval(reserva);
+    cancelAnimationFrame(quadroRaf);
+    removeEventListener("keydown", teclado);
+    removeEventListener("beforeunload", antesDeSair);
+    if (canalQuadro) sairCanal(canalQuadro);
+    if (lobby) sairCanal(lobby);
+    document.querySelector(".fantasma-arraste")?.remove();
+  };
+}
+
+// polorant-fonte/js/pages/lineups.js
+var SITES = ["A", "B", "C", "Mid", "Outro"];
+var DIFICULDADES = ["Fácil", "Médio", "Difícil"];
+var NOME_LADO = { attack: "Ataque", defense: "Defesa" };
+var arquivosDe = (blocos) => (blocos || []).filter((b) => b.type === "image" || b.type === "video").map((b) => b.value);
+var giro = (mapa, lado) => (mapa?.rotation || 0) + (lado === "defense" ? 180 : 0);
+function marcador(view, pixel, destacado) {
+  const hab = habilidadePorId(pixel.ability_id);
+  const agente = agentePorId(pixel.agent_id);
+  const cor = agente?.color || "#33c5ff";
+  const de = [pixel.from_x * TAM, pixel.from_y * TAM], para = [pixel.to_x * TAM, pixel.to_y * TAM];
+  const g = s("g", { class: "marcador", "data-pixel": pixel.id, opacity: destacado === false ? 0.3 : 1 });
+  g.append(
+    s("path", { d: `M${de} L${para}`, stroke: cor, "stroke-width": destacado ? 5 : 3, "stroke-opacity": 0.7, fill: "none" }),
+    s("circle", { cx: para[0], cy: para[1], r: 17, fill: "#ffffff", "fill-opacity": destacado ? 0.4 : 0.18, stroke: "#fff", "stroke-width": 2, "data-ponta": "to" }),
+    marcadorIcone(de[0], de[1], view.angulo, { imagem: hab?.icon_path || agente?.icon_path, cor: "#1d6a8c", letra: hab?.slot || agente?.name?.[0], raio: 15, redondo: false })
+  );
+  g.lastChild.setAttribute("data-ponta", "from");
+  g.append(s("title", null, pixel.title));
+  return g;
+}
+async function paginaPixels(raiz2, idAberto) {
+  const coach = ehCoach();
+  const mapas = catalogo.mapas.filter((m) => m.active);
+  if (!mapas.length) {
+    raiz2.append(h("div", { class: "palco" }, h(
+      "div",
+      { class: "vazio" },
+      h("h2", null, "Nenhum mapa cadastrado"),
+      coach && h("a", { class: "btn", href: "#/coach" }, "Abrir Painel Coach")
+    )));
+    return () => {
+    };
+  }
+  let pixels = [], favoritos = /* @__PURE__ */ new Set(), morto = false;
+  const salvo = localStorage.getItem("vt-mapa");
+  const f = { mapa: mapas.some((m) => m.id === salvo) ? salvo : mapas[0].id, lado: "", agente: "", hab: "", site: "", busca: "", fav: false };
+  const lateral = h("aside", { class: "lateral" });
+  const lista = h("div", { class: "lista" });
+  const palco = h("div", { class: "palco" });
+  const aviso = h("div", { class: "flutua alto" });
+  palco.append(aviso);
+  raiz2.append(lateral, h("div", { class: "centro" }, palco));
+  const view = new MapView(palco);
+  async function carregar() {
+    const [a, b] = await Promise.all([
+      ok(sb.from("lineups").select("*").order("created_at", { ascending: false })),
+      ok(sb.from("favorites").select("lineup_id"))
+    ]);
+    pixels = a;
+    favoritos = new Set(b.map((x) => x.lineup_id));
+  }
+  const filtrados = () => pixels.filter((p) => p.map_id === f.mapa && (!f.lado || p.side === f.lado) && (!f.agente || p.agent_id === f.agente) && (!f.hab || p.ability_id === f.hab) && (!f.site || p.site === f.site) && (!f.fav || favoritos.has(p.id)) && (!f.busca || p.title.toLowerCase().includes(f.busca.toLowerCase())));
+  function desenharMarcadores(destaque) {
+    view.itens.replaceChildren(...filtrados().map((p) => marcador(view, p, destaque ? p.id === destaque : void 0)));
+    if (destaque) {
+      const g = view.itens.querySelector(`[data-pixel="${destaque}"]`);
+      if (g) view.itens.append(g);
+    }
+  }
+  async function alternarFavorito(p) {
+    const tem = favoritos.has(p.id);
+    try {
+      await ok(tem ? sb.from("favorites").delete().eq("lineup_id", p.id) : sb.from("favorites").insert({ lineup_id: p.id }));
+      tem ? favoritos.delete(p.id) : favoritos.add(p.id);
+      atualizar();
+    } catch (err) {
+      erro(err, "Não foi possível favoritar");
+    }
+  }
+  const botaoFavorito = (p, depois) => {
+    const b = h("button", {
+      type: "button",
+      class: `estrela ${favoritos.has(p.id) ? "ativo" : ""}`,
+      title: "Favorito",
+      "aria-label": "Favorito",
+      onclick: async () => {
+        await alternarFavorito(p);
+        b.classList.toggle("ativo", favoritos.has(p.id));
+        depois?.();
+      }
+    }, icone("estrela"));
+    return b;
+  };
+  function atualizar() {
+    const visiveis = filtrados();
+    lista.replaceChildren(...visiveis.length ? visiveis.map((p) => {
+      const hab = habilidadePorId(p.ability_id), agente = agentePorId(p.agent_id);
+      return h(
+        "div",
+        { class: "fileira", style: "flex-wrap:nowrap", onmouseenter: () => desenharMarcadores(p.id), onmouseleave: () => desenharMarcadores() },
+        h(
+          "button",
+          { class: "item-lista", onclick: () => abrirPixel(p) },
+          (hab?.icon_path || agente?.icon_path) && img(hab?.icon_path || agente.icon_path),
+          h("div", null, h("strong", null, p.title), h("small", null, `${agente?.name || "?"} · ${p.site} · ${NOME_LADO[p.side]}${p.published ? "" : " · RASCUNHO"}`))
+        ),
+        botaoFavorito(p)
+      );
+    }) : [h("p", { class: "sub" }, "Nenhum pixel com esses filtros.")]);
+    desenharMarcadores();
+  }
+  function montarFiltros() {
+    const sel = (rotulo, valor, lista_, aoMudar) => h("select", { "aria-label": rotulo, value: valor, onchange: (ev) => aoMudar(ev.target.value) }, opcoes(lista_));
+    const agentes = catalogo.agentes.filter((a) => a.active);
+    lateral.replaceChildren(...[
+      h(
+        "div",
+        { class: "cartao-mapa" },
+        sel("Mapa", f.mapa, mapas.map((m) => [m.id, m.name]), (v) => {
+          f.mapa = v;
+          localStorage.setItem("vt-mapa", v);
+          trocarMapa();
+        }),
+        h("button", { class: `btn-lado ${f.lado || "defense"}`, title: "Filtrar por lado", onclick: () => {
+          f.lado = { "": "attack", attack: "defense", defense: "" }[f.lado];
+          view.girar(giro(view.mapa, f.lado));
+          montarFiltros();
+          atualizar();
+        } }, icone("trocar"), h("span", null, NOME_LADO[f.lado] || "Todos"))
+      ),
+      coach && h("button", { class: "btn destaque", onclick: () => editarPixel() }, icone("mais"), "Novo pixel"),
+      h("h3", null, "Filtrar"),
+      sel("Agente", f.agente, [["", "Todos os agentes"], ...agentes.map((a) => [a.id, a.name])], (v) => {
+        f.agente = v;
+        f.hab = "";
+        montarFiltros();
+        atualizar();
+      }),
+      f.agente && h("div", { class: "lista" }, habilidadesDe(f.agente).filter((a) => a.slot !== "P").map((a) => h("button", {
+        class: `btn ${f.hab === a.id ? "ativo" : "fantasma"}`,
+        onclick: () => {
+          f.hab = f.hab === a.id ? "" : a.id;
+          montarFiltros();
+          atualizar();
+        }
+      }, a.name))),
+      sel("Local", f.site, [["", "Todos os locais"], ...SITES], (v) => {
+        f.site = v;
+        atualizar();
+      }),
+      h("input", { type: "search", placeholder: "Buscar pelo título…", value: f.busca, oninput: (ev) => {
+        f.busca = ev.target.value;
+        atualizar();
+      } }),
+      h("button", { class: `btn ${f.fav ? "ativo" : "fantasma"}`, onclick: () => {
+        f.fav = !f.fav;
+        montarFiltros();
+        atualizar();
+      } }, icone("estrela"), f.fav ? "Mostrando favoritos" : "Mostrar favoritos"),
+      h("h3", null, "Pixels"),
+      lista
+    ].filter(Boolean));
+  }
+  function trocarMapa() {
+    view.definirMapa(mapaPorId(f.mapa));
+    view.girar(giro(view.mapa, f.lado));
+    view.centralizar();
+    montarFiltros();
+    atualizar();
+  }
+  view.aoApertar = (ev) => {
+    const g = ev.target.closest("[data-pixel]");
+    if (!g) return null;
+    const pixel = pixels.find((p) => p.id === g.getAttribute("data-pixel"));
+    const naOrigem = ev.target.closest("[data-ponta]")?.getAttribute("data-ponta") === "from";
+    return { soltar: (_, cancelado) => {
+      if (cancelado || !pixel) return;
+      const juntos = naOrigem ? filtrados().filter((p) => Math.hypot(p.from_x - pixel.from_x, p.from_y - pixel.from_y) < 0.015) : [pixel];
+      if (juntos.length < 2) return abrirPixel(pixel);
+      const m = modal("Pixels deste ponto", h("div", { class: "lista" }, juntos.map((p) => h("button", { class: "item-lista", onclick: () => {
+        m.fechar();
+        abrirPixel(p);
+      } }, h("div", null, h("strong", null, p.title))))));
+    } };
+  };
+  view.svg.addEventListener("pointerover", (ev) => {
+    const id = ev.target.closest("[data-pixel]")?.getAttribute("data-pixel");
+    if (id && ev.pointerType === "mouse") view.itens.querySelectorAll("[data-pixel]").forEach((g) => g.setAttribute("opacity", g.dataset.pixel === id ? 1 : 0.3));
+  });
+  view.svg.addEventListener("pointerout", (ev) => {
+    if (ev.target.closest("[data-pixel]") && !ev.relatedTarget?.closest?.("[data-pixel]")) view.itens.querySelectorAll("[data-pixel]").forEach((g) => g.setAttribute("opacity", 1));
+  });
+  function blocoVer(b) {
+    const caixa = h("div", { class: "bloco-ver" });
+    const legenda = b.caption && h("figcaption", null, b.caption);
+    if (b.type === "text") caixa.append(h("p", null, b.value));
+    else if (b.type === "image") {
+      const el = img(b.value, { alt: b.caption || "Passo do pixel" });
+      el.onclick = () => lightbox(el.src);
+      caixa.append(h("figure", null, el, legenda));
+    } else if (b.type === "video") {
+      const el = h("video", { controls: true, preload: "metadata", playsinline: true });
+      urlVideo(b.value).then((u) => {
+        el.src = u;
+      }).catch(() => caixa.append(h("p", { class: "sub" }, "Vídeo indisponível.")));
+      caixa.append(h("figure", null, el, legenda));
+    } else if (b.type === "link") {
+      const yt = idYouTube(b.value), url = urlSegura(b.value);
+      if (yt) caixa.append(h("figure", null, h("iframe", { src: `https://www.youtube-nocookie.com/embed/${yt}`, title: b.caption || "Vídeo", allow: "encrypted-media; picture-in-picture; fullscreen", allowfullscreen: true, referrerpolicy: "strict-origin-when-cross-origin" }), legenda));
+      else if (url) caixa.append(h("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, b.caption || url));
+    }
+    return caixa;
+  }
+  function abrirPixel(p) {
+    const agente = agentePorId(p.agent_id), hab = habilidadePorId(p.ability_id), mapa = mapaPorId(p.map_id);
+    const mini = h("div", { class: "palco" });
+    const base = location.hash.split("/").slice(0, 2).join("/");
+    history.replaceState(null, "", `#/pixels/${p.id}`);
+    let miniView = null;
+    const corpo = h(
+      "div",
+      { class: "editor-pixel" },
+      h(
+        "div",
+        null,
+        h("div", { class: "etiquetas" }, [mapa?.name, agente?.name, hab?.name, `Site ${p.site}`, NOME_LADO[p.side], p.difficulty, !p.published && "RASCUNHO"].filter(Boolean).map((t) => h("span", null, t))),
+        h(
+          "div",
+          { class: "linha-botoes", style: "justify-content:flex-start;margin-bottom:12px" },
+          botaoFavorito(p),
+          h("button", { class: "btn fantasma", onclick: () => navigator.clipboard.writeText(location.href).then(() => toast("Link copiado."), () => toast(location.href)) }, icone("link"), "Copiar link"),
+          coach && h("button", { class: "btn", onclick: () => {
+            m.fechar();
+            editarPixel(p);
+          } }, icone("editar"), "Editar"),
+          coach && h("button", { class: "btn perigo", onclick: async () => {
+            if (!await confirmar(`Excluir o pixel "${p.title}"? Não dá para desfazer.`, "Excluir")) return;
+            try {
+              await ok(sb.from("lineups").delete().eq("id", p.id));
+              await apagarArquivos(arquivosDe(p.blocks));
+              pixels = pixels.filter((x) => x.id !== p.id);
+              m.fechar();
+              atualizar();
+              toast("Pixel excluído.");
+            } catch (err) {
+              erro(err, "Não foi possível excluir");
+            }
+          } }, icone("lixo"), "Excluir")
+        ),
+        mini,
+        h("p", { class: "sub" }, "Ícone quadrado: onde ficar. Círculo: onde a habilidade cai.")
+      ),
+      h("div", null, p.blocks.length ? p.blocks.map(blocoVer) : h("p", { class: "sub" }, "Este pixel ainda não tem instruções."))
+    );
+    const m = modal(p.title, corpo, { largo: true, aoFechar: () => {
+      miniView?.destruir();
+      if (location.hash.endsWith(p.id)) history.replaceState(null, "", base);
+    } });
+    miniView = new MapView(mini);
+    miniView.mostrarNomes = false;
+    miniView.definirMapa(mapa);
+    miniView.girar(giro(mapa, p.side));
+    miniView.itens.append(marcador(miniView, p));
+  }
+  function editarPixel(original) {
+    const agentes = catalogo.agentes.filter((a) => a.active || a.id === original?.agent_id);
+    if (!agentes.length) return toast("Cadastre um agente no Painel Coach antes.", "erro");
+    const p = original ? { ...original, blocks: original.blocks.map((b) => ({ ...b })) } : { title: "", map_id: f.mapa, agent_id: f.agente || agentes[0].id, ability_id: f.hab || null, side: f.lado || "attack", site: f.site || "A", difficulty: "Fácil", from_x: null, from_y: null, to_x: null, to_y: null, blocks: [{ type: "text", value: "" }], published: true };
+    let alterado = false, salvando = false, alvo = p.from_x === null ? "from" : "to", miniView = null;
+    const temporarias = [];
+    const marcar = () => {
+      alterado = true;
+    };
+    const titulo = h("input", { type: "text", maxlength: 120, value: p.title, placeholder: "Ex.: Dardo no default do A", oninput: marcar });
+    const selMapa = h("select", { value: p.map_id }, opcoes(mapas.map((m2) => [m2.id, m2.name])));
+    const selAgente = h("select", { value: p.agent_id }, opcoes(agentes.map((a) => [a.id, a.name])));
+    const selHab = h("select");
+    const selLado = h("select", { value: p.side }, opcoes(Object.entries(NOME_LADO)));
+    const selSite = h("select", { value: p.site }, opcoes(SITES));
+    const selDif = h("select", { value: p.difficulty }, opcoes(DIFICULDADES));
+    const publicado = h("input", { type: "checkbox", checked: p.published, onchange: marcar });
+    const preencherHab = () => {
+      selHab.replaceChildren(...opcoes([["", "— sem habilidade —"], ...habilidadesDe(selAgente.value).map((a) => [a.id, `${a.slot} · ${a.name}`])]));
+      selHab.value = habilidadesDe(selAgente.value).some((a) => a.id === p.ability_id) ? p.ability_id : "";
+      p.ability_id = selHab.value || null;
+    };
+    const mini = h("div", { class: "palco" });
+    const btnDe = h("button", { type: "button", class: "btn" }, "1. Onde ficar");
+    const btnPara = h("button", { type: "button", class: "btn" }, "2. Onde cai");
+    const estadoAlvo = () => {
+      btnDe.className = `btn ${alvo === "from" ? "ativo" : "fantasma"}`;
+      btnPara.className = `btn ${alvo === "to" ? "ativo" : "fantasma"}`;
+    };
+    btnDe.onclick = () => {
+      alvo = "from";
+      estadoAlvo();
+    };
+    btnPara.onclick = () => {
+      alvo = "to";
+      estadoAlvo();
+    };
+    const desenharPontos = () => {
+      if (!miniView) return;
+      const temDe = p.from_x !== null, temPara = p.to_x !== null;
+      const g = marcador(miniView, { ...p, title: "Posições", from_x: p.from_x ?? p.to_x ?? 0, from_y: p.from_y ?? p.to_y ?? 0, to_x: p.to_x ?? p.from_x ?? 0, to_y: p.to_y ?? p.from_y ?? 0 });
+      if (!temPara) g.querySelector('[data-ponta="to"]').remove();
+      if (!temDe) g.querySelector('[data-ponta="from"]').remove();
+      miniView.itens.replaceChildren(...temDe || temPara ? [g] : []);
+    };
+    const atualizarMini = () => {
+      miniView.definirMapa(mapaPorId(selMapa.value));
+      miniView.girar(giro(miniView.mapa, selLado.value));
+      desenharPontos();
+    };
+    selMapa.onchange = () => {
+      p.map_id = selMapa.value;
+      p.from_x = p.from_y = p.to_x = p.to_y = null;
+      alvo = "from";
+      marcar();
+      estadoAlvo();
+      atualizarMini();
+    };
+    selLado.onchange = () => {
+      p.side = selLado.value;
+      marcar();
+      atualizarMini();
+    };
+    selAgente.onchange = () => {
+      p.agent_id = selAgente.value;
+      p.ability_id = null;
+      marcar();
+      preencherHab();
+      desenharPontos();
+    };
+    selHab.onchange = () => {
+      p.ability_id = selHab.value || null;
+      marcar();
+      desenharPontos();
+    };
+    selSite.onchange = marcar;
+    selDif.onchange = marcar;
+    const areaBlocos = h("div");
+    const desenharBlocos = () => {
+      areaBlocos.replaceChildren(...p.blocks.map((b, i) => {
+        const nome = { text: "Texto", image: "Imagem", video: "Vídeo", link: "Link / YouTube" }[b.type];
+        const trocar = (j) => {
+          [p.blocks[i], p.blocks[j]] = [p.blocks[j], p.blocks[i]];
+          marcar();
+          desenharBlocos();
+        };
+        let conteudo2;
+        if (b.type === "text") conteudo2 = h("textarea", { value: b.value, maxlength: 5e3, placeholder: "Explique o passo (posição, mira, tipo de arremesso…)", oninput: (ev) => {
+          b.value = ev.target.value;
+          marcar();
+        } });
+        else if (b.type === "link") conteudo2 = h("input", { type: "url", value: b.value, placeholder: "https://youtu.be/…", oninput: (ev) => {
+          b.value = ev.target.value.trim();
+          marcar();
+        } });
+        else if (b.type === "image") conteudo2 = b.previa ? h("img", { src: b.previa, alt: "" }) : img(b.value);
+        else {
+          conteudo2 = h("video", { controls: true, preload: "metadata", src: b.previa });
+          if (!b.previa) urlVideo(b.value).then((u) => {
+            conteudo2.src = u;
+          }).catch(() => {
+          });
+        }
+        return h(
+          "div",
+          { class: "bloco-ed" },
+          h(
+            "header",
+            null,
+            h("strong", null, `${i + 1}. ${nome}`),
+            btnIcone("cima", "Subir", () => i > 0 && trocar(i - 1), "escuro"),
+            btnIcone("baixo", "Descer", () => i < p.blocks.length - 1 && trocar(i + 1), "escuro"),
+            btnIcone("lixo", "Remover", () => {
+              p.blocks.splice(i, 1);
+              marcar();
+              desenharBlocos();
+            }, "escuro")
+          ),
+          conteudo2,
+          b.type !== "text" && h("input", { type: "text", value: b.caption || "", maxlength: 300, placeholder: "Legenda (opcional)", oninput: (ev) => {
+            b.caption = ev.target.value;
+            marcar();
+          } })
+        );
+      }));
+    };
+    const anexar = (arquivos) => {
+      for (const arquivo of arquivos) {
+        const tipo = /^image\/(png|jpeg|webp|gif)$/.test(arquivo.type) ? "image" : /^video\/(mp4|webm|quicktime)$/.test(arquivo.type) ? "video" : null;
+        if (!tipo) {
+          toast(`Formato não aceito: ${arquivo.name}`, "erro");
+          continue;
+        }
+        if (arquivo.size > 50 * 1024 * 1024) {
+          toast(`${arquivo.name} passa de 50 MB. Use um link do YouTube.`, "erro");
+          continue;
+        }
+        const previa = URL.createObjectURL(arquivo);
+        temporarias.push(previa);
+        p.blocks.push({ type: tipo, value: "", arquivo, previa, caption: "" });
+        marcar();
+      }
+      desenharBlocos();
+    };
+    const entradaArquivos = h("input", { type: "file", multiple: true, hidden: true, accept: "image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm,video/quicktime", onchange: (ev) => {
+      anexar(ev.target.files);
+      ev.target.value = "";
+    } });
+    const novoBloco = (type) => {
+      p.blocks.push({ type, value: "", caption: "" });
+      marcar();
+      desenharBlocos();
+      areaBlocos.lastChild.querySelector("textarea, input")?.focus();
+    };
+    const soltar = h("div", {
+      class: "soltar",
+      ondragover: (ev) => {
+        ev.preventDefault();
+        soltar.classList.add("sobre");
+      },
+      ondragleave: () => soltar.classList.remove("sobre"),
+      ondrop: (ev) => {
+        ev.preventDefault();
+        soltar.classList.remove("sobre");
+        anexar(ev.dataTransfer.files);
+      }
+    }, "Arraste imagens ou vídeos para cá, ou cole um print com Ctrl+V.");
+    const colar = (ev) => {
+      if (ev.clipboardData?.files.length) {
+        ev.preventDefault();
+        anexar(ev.clipboardData.files);
+      }
+    };
+    const botaoSalvar = h("button", { class: "btn destaque", type: "submit" }, icone("salvar"), "Salvar pixel");
+    const salvar = async (ev) => {
+      ev.preventDefault();
+      if (salvando) return;
+      const nome = titulo.value.trim();
+      if (!nome) {
+        titulo.focus();
+        return toast("Dê um título ao pixel.", "erro");
+      }
+      if (p.from_x === null || p.to_x === null) return toast("Marque no mapa onde ficar e onde a habilidade cai.", "erro");
+      const ruim = p.blocks.find((b) => b.type === "link" && b.value && !urlSegura(b.value));
+      if (ruim) return toast("Há um link inválido (use http:// ou https://).", "erro");
+      salvando = true;
+      botaoSalvar.disabled = true;
+      botaoSalvar.lastChild.textContent = "Salvando…";
+      const novos = [];
+      try {
+        for (const b of p.blocks) {
+          if (!b.arquivo || b.value) continue;
+          b.value = await enviar(b.arquivo, "pixels");
+          novos.push(b);
+        }
+        const linha2 = {
+          title: nome,
+          map_id: selMapa.value,
+          agent_id: selAgente.value,
+          ability_id: selHab.value || null,
+          side: selLado.value,
+          site: selSite.value,
+          difficulty: selDif.value,
+          published: publicado.checked,
+          from_x: p.from_x,
+          from_y: p.from_y,
+          to_x: p.to_x,
+          to_y: p.to_y,
+          blocks: p.blocks.filter((b) => b.value.trim()).map((b) => ({ type: b.type, value: b.value, caption: b.caption?.trim() || "" })),
+          updated_at: (/* @__PURE__ */ new Date()).toISOString()
+        };
+        const salvoNoBanco = await ok((original ? sb.from("lineups").update(linha2).eq("id", original.id) : sb.from("lineups").insert(linha2)).select().single());
+        if (original) {
+          const mantidos = new Set(arquivosDe(salvoNoBanco.blocks));
+          await apagarArquivos(arquivosDe(original.blocks).filter((c) => !mantidos.has(c)));
+        }
+        alterado = false;
+        m.fechar(true);
+        toast(linha2.published ? "Pixel publicado!" : "Rascunho salvo.");
+        f.mapa = linha2.map_id;
+        await carregar();
+        if (!morto) trocarMapa();
+      } catch (err) {
+        await apagarArquivos(novos.map((b) => b.value));
+        novos.forEach((b) => {
+          b.value = "";
+        });
+        erro(err, "Não foi possível salvar");
+        salvando = false;
+        botaoSalvar.disabled = false;
+        botaoSalvar.lastChild.textContent = "Salvar pixel";
+      }
+    };
+    const form = h(
+      "form",
+      { class: "editor-pixel", onsubmit: salvar, onpaste: colar },
+      h(
+        "div",
+        null,
+        campo("Título", titulo),
+        h("div", { class: "grade", style: "margin-top:8px" }, campo("Mapa", selMapa), campo("Agente", selAgente), campo("Habilidade", selHab), campo("Lado", selLado), campo("Local", selSite), campo("Dificuldade", selDif)),
+        h("div", { class: "linha-botoes", style: "justify-content:flex-start;margin:0 0 8px" }, btnDe, btnPara),
+        mini,
+        h("p", { class: "sub" }, "Clique ou arraste para posicionar. Role para zoom; botão direito arrasta o mapa.")
+      ),
+      h(
+        "div",
+        null,
+        h("h3", null, "Passo a passo"),
+        areaBlocos,
+        h(
+          "div",
+          { class: "linha-botoes", style: "justify-content:flex-start" },
+          h("button", { type: "button", class: "btn fantasma", onclick: () => novoBloco("text") }, icone("texto"), "Adicionar texto"),
+          h("button", { type: "button", class: "btn fantasma", onclick: () => entradaArquivos.click() }, icone("imagem"), "Adicionar imagem/vídeo"),
+          h("button", { type: "button", class: "btn fantasma", onclick: () => novoBloco("link") }, icone("link"), "Adicionar link")
+        ),
+        soltar,
+        entradaArquivos,
+        h("label", { class: "check", style: "margin-top:12px" }, publicado, "Publicado (visível para os Agentes)"),
+        h("div", { class: "linha-botoes" }, botaoSalvar)
+      )
+    );
+    const m = modal(original ? "Editar pixel" : "Novo pixel", form, {
+      largo: true,
+      podeFechar: () => {
+        if (salvando) return false;
+        if (!alterado) return true;
+        confirmar("Descartar as alterações deste pixel?", "Descartar").then((sim) => sim && m.fechar(true));
+        return false;
+      },
+      aoFechar: () => {
+        miniView?.destruir();
+        temporarias.forEach((u) => URL.revokeObjectURL(u));
+      }
+    });
+    miniView = new MapView(mini);
+    miniView.aoApertar = (_, ponto) => {
+      const chave = alvo;
+      const definir = ([x, y]) => {
+        p[`${chave}_x`] = Math.min(1, Math.max(0, x / TAM));
+        p[`${chave}_y`] = Math.min(1, Math.max(0, y / TAM));
+        marcar();
+        desenharPontos();
+      };
+      definir(ponto);
+      return {
+        mover: (__, q) => definir(q),
+        soltar: () => {
+          if (chave === "from" && p.to_x === null) {
+            alvo = "to";
+            estadoAlvo();
+          }
+        }
+      };
+    };
+    preencherHab();
+    estadoAlvo();
+    atualizarMini();
+    desenharBlocos();
+  }
+  await carregar();
+  const direto = pixels.find((p) => p.id === idAberto);
+  if (direto) f.mapa = direto.map_id;
+  trocarMapa();
+  if (direto) abrirPixel(direto);
+  else if (idAberto) toast("Pixel não encontrado.", "erro");
+  let canal = null, timer = 0;
+  canaisProntos().then(() => {
+    if (morto) return;
+    canal = sb.channel("board:pixels", { config: { private: true } }).on("postgres_changes", { event: "*", schema: "public", table: "lineups" }, () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => carregar().then(() => !morto && atualizar()).catch(console.warn), 500);
+    }).subscribe();
+  }).catch(console.warn);
+  return () => {
+    morto = true;
+    clearTimeout(timer);
+    if (canal) sairCanal(canal);
+    view.destruir();
+  };
+}
+
+// polorant-fonte/js/importer.js
+var API = "https://valorant-api.com/v1";
+var SLOT = { Grenade: "C", Ability1: "Q", Ability2: "E", Ultimate: "X", Passive: "P" };
+var FUNCAO = { Duelist: "Duelista", Initiator: "Iniciador", Controller: "Controlador", Sentinel: "Sentinela" };
+var COR = { Duelista: "#ff6b57", Iniciador: "#4fd18b", Controlador: "#a77bff", Sentinela: "#33c5ff" };
+var smoke = (radius = 4.1, extra) => ["smoke", { radius, ...extra }];
+var area = (radius, extra) => ["circle", { radius, ...extra }];
+var parede = (length, width = 1.5, extra) => ["wall", { length, width, ...extra }];
+var rect = (length, width, extra) => ["rect", { length, width, ...extra }];
+var linha = (length, width = 1, extra) => ["line", { length, width, ...extra }];
+var trajeto = (length, width = 1.5) => ["path", { length, width }];
+var PRESETS = {
+  Astra: { Q: area(4.75), E: smoke(4.75), C: area(4.75), X: parede(120, 1) },
+  Breach: { C: rect(10, 3), Q: linha(10, 1), E: rect(40, 7.5, { adjustable: true }), X: rect(32, 18) },
+  Brimstone: { C: area(6), Q: area(4.5), E: smoke(4.15, { max_range: 55 }), X: area(9) },
+  Chamber: { C: area(10), E: area(18) },
+  Clove: { Q: area(6), E: smoke(4) },
+  Cypher: { C: ["pair", { length: 15 }], Q: smoke(3.72), X: ["point", {}] },
+  Deadlock: { C: rect(2, 12), Q: area(6), E: area(8), X: linha(30, 2) },
+  Fade: { C: linha(15), Q: area(6.5), E: area(30), X: rect(40, 24) },
+  Gekko: { C: area(6), E: linha(15) },
+  Harbor: { Q: trajeto(50, 1), E: smoke(4.5), X: rect(35, 21) },
+  Iso: { Q: linha(35, 3), X: rect(36, 15) },
+  Jett: { C: smoke(3.35), E: linha(12) },
+  "KAY/O": { C: area(4), E: area(15), X: area(42.5) },
+  Killjoy: { C: area(4.5), Q: area(5.5), E: ["cone", { radius: 20, angle: 100 }], X: area(32.5) },
+  Neon: { C: parede(45, 1), Q: area(5), E: linha(15) },
+  Omen: { C: linha(30), Q: linha(25, 4.3), E: smoke(4.1), X: ["point", {}] },
+  Phoenix: { C: trajeto(21, 1), Q: area(4.5) },
+  Raze: { C: area(5), Q: area(5.25), E: area(5), X: linha(30, 2) },
+  Sage: { C: parede(10.4, 1.5), Q: area(6.5) },
+  Skye: { Q: linha(30, 2) },
+  Sova: { C: linha(20), Q: area(4, { charges: 2 }), E: area(30), X: linha(66, 3.5) },
+  Tejo: { Q: area(5.25), E: area(4.5), X: rect(32, 10) },
+  Viper: { C: area(4.5), Q: smoke(4.5), E: parede(60, 1, { adjustable: true }), X: area(9) },
+  Vyse: { C: area(6.25), Q: parede(12, 1), X: area(32) },
+  Yoru: { C: linha(20), Q: linha(15) }
+};
+async function buscar(rota) {
+  const r = await fetch(`${API}/${rota}`);
+  if (!r.ok) throw new Error(`valorant-api respondeu ${r.status}`);
+  return (await r.json()).data;
+}
+var trocavel = (caminho2) => !caminho2 || /^https?:/.test(caminho2);
+var mesmo = (lista, externo, nome) => lista.find((x) => x.external_id === externo) || lista.find((x) => !x.external_id && x.name.toLowerCase() === nome.toLowerCase());
+async function importar(progresso) {
+  progresso("Consultando valorant-api.com…");
+  const [mapas, agentes] = await Promise.all([buscar("maps"), buscar("agents?isPlayableCharacter=true")]);
+  await carregarCatalogo();
+  const total = { mapas: 0, agentes: 0, habilidades: 0 };
+  for (const m of mapas.filter((x) => x.tacticalDescription && x.displayIcon && x.xMultiplier)) {
+    progresso(`Mapa: ${m.displayName}`);
+    const callouts = (m.callouts || []).map((c) => ({
+      name: c.superRegionName ? `${c.superRegionName} ${c.regionName}` : c.regionName,
+      x: +(c.location.y * m.xMultiplier + m.xScalarToAdd).toFixed(4),
+      y: +(c.location.x * m.yMultiplier + m.yScalarToAdd).toFixed(4)
+    }));
+    const meters_width = Math.round(10 / (Math.abs(m.xMultiplier) * 100)) / 10;
+    const atual = mesmo(catalogo.mapas, m.uuid, m.displayName);
+    if (!atual) {
+      await ok(sb.from("maps").insert({ external_id: m.uuid, name: m.displayName, image_path: m.displayIcon, meters_width, callouts }));
+      total.mapas++;
+    } else if (trocavel(atual.image_path)) {
+      await ok(sb.from("maps").update({ external_id: m.uuid, image_path: m.displayIcon, meters_width, callouts }).eq("id", atual.id));
+    }
+  }
+  for (const a of agentes) {
+    progresso(`Agente: ${a.displayName}`);
+    const role = FUNCAO[a.role?.displayName] || "Duelista";
+    let agente = mesmo(catalogo.agentes, a.uuid, a.displayName);
+    if (!agente) {
+      agente = await ok(sb.from("agents").insert({ external_id: a.uuid, name: a.displayName, role, color: COR[role], icon_path: a.displayIcon }).select().single());
+      total.agentes++;
+    } else if (trocavel(agente.icon_path)) {
+      await ok(sb.from("agents").update({ external_id: a.uuid, icon_path: a.displayIcon }).eq("id", agente.id));
+    }
+    const existentes = catalogo.habilidades.filter((h2) => h2.agent_id === agente.id);
+    const novas = [];
+    for (const hab of a.abilities) {
+      const slot = SLOT[hab.slot];
+      if (!slot || !hab.displayName) continue;
+      const external_id = `${a.uuid}:${slot}`;
+      const atual = existentes.find((x) => x.external_id === external_id) || existentes.find((x) => x.name.toLowerCase() === hab.displayName.toLowerCase());
+      if (atual) {
+        if (trocavel(atual.icon_path)) await ok(sb.from("abilities").update({ external_id, name: hab.displayName, icon_path: hab.displayIcon }).eq("id", atual.id));
+        continue;
+      }
+      const [shape, config] = PRESETS[a.displayName]?.[slot] || ["point", {}];
+      novas.push({ external_id, agent_id: agente.id, name: hab.displayName, slot, icon_path: hab.displayIcon, shape, config });
+    }
+    if (novas.length) await ok(sb.from("abilities").insert(novas));
+    total.habilidades += novas.length;
+  }
+  await carregarCatalogo();
+  return total;
+}
+
+// polorant-fonte/js/pages/coach.js
+var IMAGENS = "image/png,image/jpeg,image/webp,image/gif";
+function campoImagem(rotulo, atual, aoMudar) {
+  const estado = { arquivo: null, previa: null };
+  const caixa = h("div");
+  const mostrar = () => caixa.replaceChildren(...estado.previa || atual ? [img(estado.previa || atual, { style: "max-height:90px;max-width:100%" })] : []);
+  const entrada = h("input", { type: "file", accept: IMAGENS, onchange: (ev) => {
+    estado.arquivo = ev.target.files[0] || null;
+    if (estado.previa) URL.revokeObjectURL(estado.previa);
+    estado.previa = estado.arquivo && URL.createObjectURL(estado.arquivo);
+    mostrar();
+    aoMudar?.(estado.previa || atual);
+  } });
+  mostrar();
+  estado.el = campo(rotulo, h("div", null, entrada, caixa));
+  estado.resolver = async (pasta, novos) => {
+    if (!estado.arquivo) return atual || null;
+    const caminho2 = await enviar(estado.arquivo, pasta);
+    novos.push(caminho2);
+    return caminho2;
+  };
+  return estado;
+}
+function formulario(titulo, campos, gravar, opcoesModal) {
+  const botao = h("button", { class: "btn destaque" }, "Salvar");
+  const m = modal(titulo, h("form", {
+    onsubmit: async (ev) => {
+      ev.preventDefault();
+      botao.disabled = true;
+      const novos = [];
+      try {
+        await gravar(novos);
+        m.fechar(true);
+        toast("Salvo.");
+      } catch (err) {
+        await apagarArquivos(novos);
+        erro(err, "Não foi possível salvar");
+        botao.disabled = false;
+      }
+    }
+  }, campos, h("div", { class: "linha-botoes" }, botao)), opcoesModal);
+  return m;
+}
+var texto = (v, extra) => h("input", { type: "text", value: v ?? "", maxlength: 60, required: true, ...extra });
+var numero = (v, extra) => h("input", { type: "number", value: v ?? "", step: "any", min: 0, ...extra });
+var marca = (rotulo, v) => {
+  const el = h("input", { type: "checkbox", checked: v });
+  return { el: h("label", { class: "check" }, el, rotulo), get checked() {
+    return el.checked;
+  } };
+};
+async function paginaCoach(raiz2) {
+  const painel = h("div", { class: "painel" });
+  raiz2.append(painel);
+  let aba = "mapas";
+  const area2 = h("div");
+  const abas = h("div", { class: "sub-abas" });
+  painel.append(abas, area2);
+  const recarregar = async () => {
+    await carregarCatalogo();
+    desenhar();
+  };
+  async function excluir(tabela, linha2, aviso, arquivos) {
+    if (!await confirmar(`Excluir "${linha2.name}"? ${aviso} Não dá para desfazer.`, "Excluir")) return;
+    try {
+      await ok(sb.from(tabela).delete().eq("id", linha2.id));
+      await apagarArquivos(arquivos);
+      await recarregar();
+      toast("Excluído.");
+    } catch (err) {
+      erro(err, "Não foi possível excluir");
+    }
+  }
+  function editarMapa(mapa) {
+    const nome = texto(mapa?.name);
+    const largura = numero(mapa?.meters_width ?? 130, { required: true, min: 10 });
+    const rotacao = h("select", { value: String(mapa?.rotation || 0) }, opcoes(["0", "90", "180", "270"].map((g) => [g, `${g}°`])));
+    const ativo = marca("Ativo (aparece no site)", mapa?.active ?? true);
+    let callouts = (mapa?.callouts || []).map((c) => ({ ...c }));
+    let modo = "nomes", pontos = [], view = null;
+    const palco = h("div", { class: "palco", style: "aspect-ratio:1;flex:none;max-width:460px;margin:8px auto;border:1px solid var(--borda)" });
+    const imagem = campoImagem("Imagem do mapa (de preferência quadrada, fundo transparente)", mapa?.image_path, () => redesenhar());
+    const redesenhar = () => {
+      if (!view) return;
+      view.definirMapa({ name: nome.value, image_path: imagem.previa || mapa?.image_path, meters_width: largura.value, callouts });
+      view.girar(Number(rotacao.value));
+      view.itens.replaceChildren(...pontos.map((p) => s("circle", { cx: p[0], cy: p[1], r: 8, fill: "#ffc83d" })));
+    };
+    rotacao.onchange = redesenhar;
+    const btnNomes = h("button", { type: "button", class: "btn ativo" }, "Editar nomes de regiões");
+    const btnEscala = h("button", { type: "button", class: "btn fantasma" }, "Calibrar escala");
+    const escolher = (novo) => {
+      modo = novo;
+      pontos = [];
+      btnNomes.className = `btn ${modo === "nomes" ? "ativo" : "fantasma"}`;
+      btnEscala.className = `btn ${modo === "escala" ? "ativo" : "fantasma"}`;
+      if (modo === "escala") toast("Clique em dois pontos do mapa cuja distância você conhece.");
+      redesenhar();
+    };
+    btnNomes.onclick = () => escolher("nomes");
+    btnEscala.onclick = () => escolher("escala");
+    const m = formulario(mapa ? `Editar ${mapa.name}` : "Novo mapa", [
+      h("div", { class: "grade" }, campo("Nome", nome), campo("Largura da imagem em metros", largura), campo("Giro padrão (lado de ataque)", rotacao)),
+      imagem.el,
+      ativo.el,
+      h("div", { class: "linha-botoes", style: "justify-content:flex-start" }, btnNomes, btnEscala),
+      palco,
+      h("p", { class: "sub" }, "Nomes: clique no mapa para adicionar; clique perto de um nome para removê-lo.")
+    ], async (novos) => {
+      const linha2 = {
+        name: nome.value.trim(),
+        meters_width: Number(largura.value),
+        rotation: Number(rotacao.value),
+        active: ativo.checked,
+        callouts,
+        image_path: await imagem.resolver("mapas", novos)
+      };
+      await ok(mapa ? sb.from("maps").update(linha2).eq("id", mapa.id) : sb.from("maps").insert(linha2));
+      if (mapa && linha2.image_path !== mapa.image_path) await apagarArquivos([mapa.image_path]);
+      await recarregar();
+    }, { largo: true, aoFechar: () => view?.destruir() });
+    view = new MapView(palco);
+    view.aoApertar = (_, p) => ({ soltar: async (__, cancelado) => {
+      if (cancelado) return;
+      if (modo === "escala") {
+        pontos.push(p);
+        redesenhar();
+        if (pontos.length < 2) return;
+        const dist = Math.hypot(pontos[1][0] - pontos[0][0], pontos[1][1] - pontos[0][1]);
+        const metros = Number((await perguntar("Distância real entre os pontos (metros)"))?.replace(",", "."));
+        if (metros > 0 && dist > 5) largura.value = Math.round(metros * TAM * 10 / dist) / 10;
+        escolher("nomes");
+        return;
+      }
+      const perto = callouts.findIndex((c) => Math.hypot(c.x * TAM - p[0], c.y * TAM - p[1]) < 22);
+      if (perto >= 0) callouts.splice(perto, 1);
+      else {
+        const rotulo = await perguntar("Nome da região");
+        if (rotulo) callouts.push({ name: rotulo.slice(0, 40), x: p[0] / TAM, y: p[1] / TAM });
+      }
+      redesenhar();
+    } });
+    redesenhar();
+    return m;
+  }
+  function editarHabilidade(agente, hab, depois) {
+    const c = hab?.config || {};
+    const nome = texto(hab?.name);
+    const slot = h("select", { value: hab?.slot || "C" }, opcoes(SLOTS.map((x) => [x, x === "P" ? "Passiva" : `Tecla ${x}`])));
+    const formato = h("select", { value: hab?.shape || "point" }, opcoes(Object.entries(FORMATOS)));
+    const med = {
+      radius: numero(c.radius ?? PADROES.radius),
+      length: numero(c.length ?? PADROES.length),
+      width: numero(c.width ?? PADROES.width),
+      angle: numero(c.angle ?? PADROES.angle, { max: 359 })
+    };
+    const alcance = numero(c.max_range);
+    const cargas = numero(c.charges, { step: 1 });
+    const cor = h("input", { type: "color", value: c.color || agente.color });
+    const usarCor = marca("Usar cor própria (senão, a do agente)", !!c.color);
+    const opacidade = h("input", { type: "range", min: 0.05, max: 1, step: 0.05, value: c.opacity ?? 0.3 });
+    const ajustavel = marca("Comprimento ajustável no mapa", !!c.adjustable);
+    const ativo = marca("Ativa", hab?.active ?? true);
+    const notas = h("textarea", { value: hab?.notes || "", maxlength: 600, placeholder: "Duração, dano, observações do patch…" });
+    const icone_ = campoImagem("Ícone da habilidade", hab?.icon_path, () => previa());
+    const sobreposta = campoImagem('Imagem personalizada (formato "Imagem")', c.image_path, () => previa());
+    const svg = s("svg", { class: "mapa previa" });
+    const nomesCampo = { radius: "Raio (m)", length: "Comprimento / distância máx. (m)", width: "Largura / espessura (m)", angle: "Ângulo (graus)" };
+    const rotulados = Object.fromEntries(Object.entries(med).map(([k, el]) => [k, campo(nomesCampo[k], el)]));
+    const config = () => {
+      const usados = CAMPOS_FORMATO[formato.value];
+      const cfg = { opacity: Number(opacidade.value) };
+      for (const k of usados) cfg[k] = Number(med[k].value) || PADROES[k];
+      if (alcance.value) cfg.max_range = Number(alcance.value);
+      if (cargas.value) cfg.charges = Number(cargas.value);
+      if (usarCor.el.firstChild.checked) cfg.color = cor.value;
+      if (ajustavel.checked) cfg.adjustable = true;
+      return cfg;
+    };
+    function previa() {
+      const forma = formato.value;
+      for (const [k, el] of Object.entries(rotulados)) el.hidden = !CAMPOS_FORMATO[forma].includes(k);
+      sobreposta.el.hidden = forma !== "image";
+      const cfg = { color: agente.color, ...config(), image_path: sobreposta.previa || c.image_path };
+      const upm = 10;
+      const m = { radius: cfg.radius || 5, length: cfg.length || 12 };
+      const item = {
+        id: "previa",
+        t: "ability",
+        x: 0,
+        y: 0,
+        rot: 0,
+        team: "ally",
+        hab: { shape: forma, slot: slot.value, config: cfg, agent_id: agente.id, icon_path: icone_.previa || hab?.icon_path },
+        points: [[0, 0], [m.length * upm * 0.35, -m.length * upm * 0.35], [m.length * upm * 0.55, -m.length * upm * 0.75]],
+        x2: m.length * upm,
+        y2: 0
+      };
+      const alcanceU = Math.max(m.radius, ["pair", "path", "rect", "line"].includes(forma) ? m.length : m.length / 2, 5) * upm * 1.15;
+      svg.setAttribute("viewBox", `${-alcanceU} ${-alcanceU} ${alcanceU * 2} ${alcanceU * 2}`);
+      const g = desenharItem(item, { angulo: 0, upm });
+      g.lastChild.setAttribute("transform", `scale(${alcanceU / 160})`);
+      svg.replaceChildren(g);
+    }
+    formulario(
+      hab ? `Editar ${hab.name}` : `Nova habilidade de ${agente.name}`,
+      h(
+        "div",
+        { class: "editor-pixel", oninput: previa, onchange: previa },
+        h(
+          "div",
+          null,
+          h("div", { class: "grade" }, campo("Nome", nome), campo("Tecla", slot)),
+          campo("Formato no mapa", formato),
+          h("div", { class: "grade", style: "margin-top:8px" }, Object.values(rotulados), campo("Alcance de uso (m, opcional)", alcance), campo("Cargas (opcional)", cargas)),
+          campo("Opacidade da área", opacidade),
+          usarCor.el,
+          cor,
+          ajustavel.el,
+          ativo.el
+        ),
+        h("div", null, svg, h("p", { class: "sub" }, "Prévia do formato (proporções em metros)."), icone_.el, sobreposta.el, campo("Anotações", notas))
+      ),
+      async (novos) => {
+        const cfg = config();
+        if (formato.value === "image") {
+          cfg.image_path = await sobreposta.resolver("habilidades", novos);
+          if (!cfg.image_path) throw new Error("Envie a imagem personalizada.");
+        }
+        const linha2 = { agent_id: agente.id, name: nome.value.trim(), slot: slot.value, shape: formato.value, config: cfg, notes: notas.value.trim(), active: ativo.checked, icon_path: await icone_.resolver("habilidades", novos) };
+        await ok(hab ? sb.from("abilities").update(linha2).eq("id", hab.id) : sb.from("abilities").insert(linha2));
+        await apagarArquivos([hab?.icon_path !== linha2.icon_path && hab?.icon_path, c.image_path !== cfg.image_path && c.image_path]);
+        await recarregar();
+        depois?.();
+      },
+      { largo: true }
+    );
+    previa();
+  }
+  function editarAgente(agente) {
+    const nome = texto(agente?.name);
+    const funcao = h("select", { value: agente?.role || FUNCOES[0] }, opcoes(FUNCOES));
+    const cor = h("input", { type: "color", value: agente?.color || "#33c5ff" });
+    const ativo = marca("Ativo (aparece no site)", agente?.active ?? true);
+    const icone_ = campoImagem("Retrato do agente", agente?.icon_path);
+    const habilidades = h("div");
+    const desenharHabs = () => {
+      const atual = catalogo.agentes.find((a) => a.id === agente.id);
+      habilidades.replaceChildren(
+        h("h3", { style: "margin-top:14px" }, "Habilidades"),
+        ...catalogo.habilidades.filter((x) => x.agent_id === agente.id).map((x) => h(
+          "div",
+          { class: "hab-linha" },
+          x.icon_path && img(x.icon_path),
+          h("span", null, `${x.slot} · ${x.name}${x.active ? "" : " (inativa)"}`, h("br"), h("small", { class: "sub" }, FORMATOS[x.shape])),
+          btnIcone("editar", "Editar habilidade", () => editarHabilidade(atual, x, desenharHabs)),
+          btnIcone("lixo", "Excluir habilidade", async () => {
+            await excluir("abilities", x, "Ela some dos planejamentos.", [x.icon_path, x.config?.image_path]);
+            desenharHabs();
+          }, "escuro")
+        )),
+        h("button", { type: "button", class: "btn fantasma", onclick: () => editarHabilidade(atual, null, desenharHabs) }, icone("mais"), "Adicionar habilidade")
+      );
+    };
+    formulario(agente ? `Editar ${agente.name}` : "Novo agente", [
+      h("div", { class: "grade" }, campo("Nome", nome), campo("Função", funcao), campo("Cor", cor)),
+      icone_.el,
+      ativo.el,
+      agente ? habilidades : h("p", { class: "sub" }, "Salve o agente para depois adicionar as habilidades.")
+    ], async (novos) => {
+      const linha2 = { name: nome.value.trim(), role: funcao.value, color: cor.value, active: ativo.checked, icon_path: await icone_.resolver("agentes", novos) };
+      const gravado = await ok((agente ? sb.from("agents").update(linha2).eq("id", agente.id) : sb.from("agents").insert(linha2)).select().single());
+      if (agente && linha2.icon_path !== agente.icon_path) await apagarArquivos([agente.icon_path]);
+      await recarregar();
+      if (!agente) setTimeout(() => editarAgente(gravado), 0);
+    });
+    if (agente) desenharHabs();
+  }
+  function grade(lista, caminho2, detalhe, editar, apagar) {
+    return h("div", { class: "cartoes" }, lista.map((x) => h(
+      "div",
+      { class: `cartao ${x.active ? "" : "inativo"}` },
+      x[caminho2] ? img(x[caminho2]) : h("div", { class: "sem-img" }, "sem imagem"),
+      h("strong", null, x.name),
+      h("small", { class: "sub" }, detalhe(x)),
+      h(
+        "div",
+        { class: "fileira" },
+        h("button", { class: "btn", onclick: () => editar(x) }, "Editar"),
+        btnIcone("lixo", `Excluir ${x.name}`, () => apagar(x), "escuro")
+      )
+    )));
+  }
+  async function desenhar() {
+    abas.replaceChildren(...[["mapas", "Mapas"], ["agentes", "Agentes e habilidades"], ["importar", "Importar / atualizar"], ["contas", "Contas"]].map(([id, nome]) => h("button", { class: `btn ${aba === id ? "ativo" : "fantasma"}`, onclick: () => {
+      aba = id;
+      desenhar();
+    } }, nome)));
+    if (aba === "mapas") {
+      area2.replaceChildren(
+        h("p", null, h("button", { class: "btn destaque", onclick: () => editarMapa() }, icone("mais"), "Novo mapa")),
+        grade(
+          catalogo.mapas,
+          "image_path",
+          (m) => `${m.meters_width} m · ${m.active ? "ativo" : "inativo"}`,
+          editarMapa,
+          (m) => excluir("maps", m, "Os planejamentos e pixels deste mapa também serão apagados. Para só escondê-lo, desative em Editar.", [m.image_path])
+        )
+      );
+    } else if (aba === "agentes") {
+      area2.replaceChildren(
+        h("p", null, h("button", { class: "btn destaque", onclick: () => editarAgente() }, icone("mais"), "Novo agente")),
+        grade(
+          catalogo.agentes,
+          "icon_path",
+          (a) => `${a.role} · ${habilidadesDe(a.id).length} habilidades`,
+          editarAgente,
+          (a) => excluir("agents", a, "As habilidades e os pixels deste agente também serão apagados. Para só escondê-lo, desative em Editar.", [a.icon_path])
+        )
+      );
+    } else if (aba === "importar") {
+      const estado = h("p", { role: "status" });
+      const botao = h("button", { class: "btn destaque", onclick: async () => {
+        botao.disabled = true;
+        try {
+          const t = await importar((msg) => {
+            estado.textContent = msg;
+          });
+          estado.textContent = `Pronto: ${t.mapas} mapas, ${t.agentes} agentes e ${t.habilidades} habilidades novos.`;
+          toast("Importação concluída.");
+        } catch (err) {
+          estado.textContent = "A importação parou. Pode clicar de novo: nada é duplicado.";
+          erro(err, "Falha na importação");
+        }
+        botao.disabled = false;
+      } }, "Importar do valorant-api.com");
+      area2.replaceChildren(h(
+        "div",
+        { class: "cartao", style: "text-align:left" },
+        h("h2", null, "Importação automática"),
+        h("p", null, "Busca mapas (com escala e nomes de regiões), agentes e ícones de habilidades em uma API mantida pela comunidade. Use novamente quando o Valorant lançar algo novo."),
+        h("p", null, "Os formatos e medidas das habilidades são ", h("strong", null, "aproximados"), ': confira e ajuste em "Agentes e habilidades". O que você já editou não é sobrescrito.'),
+        h("div", null, botao),
+        estado
+      ));
+    } else {
+      area2.replaceChildren(h("div", { class: "spinner" }));
+      try {
+        const contas = await ok(sb.from("profiles").select("username, role, created_at").order("created_at", { ascending: false }));
+        if (aba !== "contas") return;
+        area2.replaceChildren(
+          h("p", null, "Por segurança, cargos só mudam no Supabase (SQL Editor). Os botões copiam o comando pronto."),
+          h(
+            "table",
+            null,
+            h("tr", null, h("th", null, "Usuário"), h("th", null, "Cargo"), h("th", null, "Copiar comando")),
+            contas.map((c) => h(
+              "tr",
+              null,
+              h("td", null, c.username),
+              h("td", null, h("span", { class: `selo ${c.role}` }, c.role)),
+              h("td", null, h("div", { class: "fileira" }, ["agente", "coach", "desconhecido"].filter((r) => r !== c.role).map((r) => h("button", { class: "btn fantasma", onclick: () => {
+                const sql = `select public.definir_cargo('${c.username}', '${r}');`;
+                navigator.clipboard.writeText(sql).then(() => toast("Comando copiado."), () => toast(sql));
+              } }, `tornar ${r}`))))
+            ))
+          )
+        );
+      } catch (err) {
+        erro(err, "Não foi possível listar as contas");
+      }
+    }
+  }
+  desenhar();
+  return () => {
+  };
+}
+
+// polorant-fonte/js/app.js
+var raiz = document.getElementById("app");
+var usuarioId;
+var timerCargo = null;
+var limparPagina = null;
+var rotaVersao = 0;
+var conteudo = null;
+function desmontar() {
+  clearInterval(timerCargo);
+  rotaVersao++;
+  limparPagina?.();
+  limparPagina = null;
+  conteudo = null;
+  fecharModais();
+}
+async function buscarPerfil() {
+  const { data, error } = await sb.from("profiles").select("id, username, role").eq("id", usuarioId).maybeSingle();
+  if (error?.code === "PGRST205") throw new Error("O banco ainda não foi preparado: rode o SQL principal no Supabase.");
+  if (error) throw error;
+  if (!data) throw new Error("Perfil não encontrado. Rode o SQL principal no Supabase; se a conta foi criada antes dele, apague-a em Authentication > Users e crie de novo.");
+  return data;
+}
+async function entrar() {
+  desmontar();
+  const id = usuarioId;
+  try {
+    const perfil = await buscarPerfil();
+    if (id !== usuarioId) return;
+    sessao.perfil = perfil;
+    if (perfil.role === "desconhecido") {
+      const verificar = async () => {
+        try {
+          if ((await buscarPerfil()).role === "desconhecido") return false;
+          entrar();
+          return true;
+        } catch (e) {
+          erro(e);
+          return false;
+        }
+      };
+      telaPendente(raiz, perfil.username, verificar);
+      timerCargo = setInterval(verificar, 1e4);
+      return;
+    }
+    await carregarCatalogo();
+    if (id !== usuarioId) return;
+    montarEstrutura();
+    timerCargo = setInterval(async () => {
+      try {
+        if ((await buscarPerfil()).role !== sessao.perfil.role) {
+          toast("Seu cargo foi atualizado.");
+          entrar();
+        }
+      } catch {
+      }
+    }, 3e4);
+    await navegar();
+  } catch (e) {
+    erro(e, "Não foi possível carregar");
+    raiz.replaceChildren(h("div", { class: "center-screen" }, h(
+      "div",
+      { class: "cartao-login" },
+      h("h1", null, "Falha ao carregar"),
+      h("p", null, e.message),
+      h("button", { class: "btn", onclick: entrar }, "Tentar de novo"),
+      h("button", { class: "link", onclick: () => sb.auth.signOut() }, "Sair")
+    )));
+  }
+}
+var paginas = () => [
+  ["plano", "Planejamento", paginaPlano],
+  ["pixels", "Pixels", paginaPixels],
+  ...ehCoach() ? [["coach", "Painel Coach", paginaCoach]] : []
+];
+function montarEstrutura() {
+  conteudo = h("main", { id: "conteudo" });
+  raiz.replaceChildren(
+    h(
+      "nav",
+      { class: "topo" },
+      h("a", { class: "marca", href: "#/plano" }, "Polorant"),
+      paginas().map(([rota, nome]) => h("a", { class: "aba", href: `#/${rota}`, "data-rota": rota }, nome)),
+      h(
+        "span",
+        { class: "usuario" },
+        sessao.perfil.username,
+        h("b", { class: `selo ${sessao.perfil.role}` }, ehCoach() ? "Coach" : "Agente")
+      ),
+      h("button", { class: "aba", onclick: () => sb.auth.signOut() }, "Sair")
+    ),
+    conteudo
+  );
+}
+async function navegar() {
+  if (!conteudo) return;
+  const versao = ++rotaVersao;
+  const [rota, parametro] = location.hash.replace(/^#\/?/, "").split("/");
+  const [nome, , pagina] = paginas().find((p) => p[0] === rota) || paginas()[0];
+  limparPagina?.();
+  limparPagina = null;
+  fecharModais();
+  raiz.querySelectorAll("[data-rota]").forEach((a) => a.classList.toggle("ativa", a.dataset.rota === nome));
+  const alvo = h("div", { class: "pagina" });
+  conteudo.replaceChildren(alvo);
+  try {
+    const limpar = await pagina(alvo, parametro);
+    if (versao !== rotaVersao) limpar?.();
+    else limparPagina = limpar;
+  } catch (e) {
+    if (versao === rotaVersao) erro(e, "Não foi possível abrir a página");
+  }
+}
+addEventListener("hashchange", navegar);
+if (!configurado) {
+  raiz.replaceChildren(h("div", { class: "center-screen" }, h(
+    "div",
+    { class: "cartao-login" },
+    h("h1", null, "Falta configurar"),
+    h("p", null, "Abra o arquivo js/config.js e coloque a URL e a chave anon do seu projeto Supabase. O passo a passo está no README.")
+  )));
+} else {
+  sb.auth.onAuthStateChange((_evento, s2) => {
+    const novo = s2?.user?.id || null;
+    if (novo === usuarioId) return;
+    usuarioId = novo;
+    setTimeout(() => {
+      if (novo) entrar();
+      else {
+        desmontar();
+        sessao.perfil = null;
+        limparCache();
+        telaLogin(raiz);
+      }
+    }, 0);
+  });
+}
+</script>
+</body>
+</html>
