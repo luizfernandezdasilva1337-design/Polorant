@@ -130,7 +130,16 @@ svg.mapa.desenhar .item { cursor: crosshair; }
 .lixeira { width: 48px; height: 48px; border: 2px dashed #7a3a42; color: var(--vermelho); border-radius: 6px; display: grid; place-items: center; background: #0a0f1699; }
 .lixeira.sobre { background: #a52e3a; color: #fff; transform: scale(1.15); }
 .inspetor { position: absolute; right: 10px; top: 66px; width: 230px; max-height: calc(100% - 80px); overflow: auto; background: var(--painel); border: 1px solid var(--borda); border-radius: 6px; padding: 10px; z-index: 6; display: flex; flex-direction: column; gap: 8px; }
-.inspetor input[type=range] { width: 100%; }
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 18px; margin: 0; background: transparent; cursor: pointer; }
+input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 6px; background: linear-gradient(to right, var(--ciano) var(--p, 50%), var(--painel2) var(--p, 50%)); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -5px; border-radius: 50%; background: #fff; border: 3px solid var(--ciano); box-shadow: 0 0 0 0 #33c5ff40; transition: box-shadow .15s; }
+input[type=range]:hover::-webkit-slider-thumb, input[type=range]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 6px #33c5ff40; }
+input[type=range]::-moz-range-track { height: 6px; border-radius: 6px; background: var(--painel2); }
+input[type=range]::-moz-range-progress { height: 6px; border-radius: 6px; background: var(--ciano); }
+input[type=range]::-moz-range-thumb { width: 10px; height: 10px; border-radius: 50%; background: #fff; border: 3px solid var(--ciano); }
+.ajuste { display: flex; flex-direction: column; gap: 2px; }
+.ajuste > span { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--suave); }
+.ajuste b { color: var(--texto); font-weight: 600; font-variant-numeric: tabular-nums; }
 .pilula { display: inline-flex; align-items: center; gap: 6px; background: var(--painel2); border-radius: 20px; padding: 6px 12px; font-size: 12px; max-width: 320px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .pilula.vivo { background: #8f2430; }
 .pilula.vivo::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #fff; animation: pisca 1.2s infinite; flex: none; }
@@ -382,6 +391,13 @@ function perguntar(titulo, valor = "") {
 }
 var campo = (rotulo, controle) => h("label", { class: "campo" }, h("span", null, rotulo), controle);
 var opcoes = (lista) => lista.map((o) => Array.isArray(o) ? h("option", { value: o[0] }, o[1]) : h("option", { value: o }, o));
+function deslizador({ value, ...props }) {
+  const el = h("input", { type: "range", ...props, value });
+  const pintar = () => el.style.setProperty("--p", `${(el.value - el.min) / (el.max - el.min) * 100}%`);
+  el.addEventListener("input", pintar);
+  pintar();
+  return el;
+}
 var uid = () => crypto.randomUUID().slice(0, 13);
 var limitar = (v, a, b) => Math.min(b, Math.max(a, v));
 function urlSegura(u) {
@@ -825,8 +841,8 @@ function pontaSeta(de, para, cor, tam) {
   const b = direcao(para[0], para[1], a + 150, tam), c = direcao(para[0], para[1], a - 150, tam);
   return s("path", { d: `M${para} L${b} L${c} Z`, fill: cor });
 }
-function desenharHabilidade(g, item, { angulo, upm, ajustes }) {
-  const aj = ajustes || lerAjustes();
+function desenharHabilidade(g, item, { angulo, upm }) {
+  const aj = lerAjustes(item.aj);
   const hab = item.hab || habilidadePorId(item.abilityId);
   const c = hab?.config || {};
   const forma = hab?.shape || "point";
@@ -877,7 +893,7 @@ function desenharHabilidade(g, item, { angulo, upm, ajustes }) {
 function desenharItem(item, visao) {
   const { angulo, upm, nomes } = visao;
   const g = s("g", { class: "item", "data-id": item.id });
-  const aj = visao.ajustes || lerAjustes();
+  const aj = lerAjustes(item.aj);
   if (item.t === "agent" || item.t === "ability") {
     if (aj.geral !== 1) g.setAttribute("opacity", aj.geral);
     if (aj.saturacao !== 1 || aj.contraste !== 1) g.setAttribute("style", `filter: saturate(${aj.saturacao}) contrast(${aj.contraste})`);
@@ -932,7 +948,7 @@ function alcas(item, { upm, escala = 1 }) {
     }
   }
   const { x, y } = item;
-  g.append(anel(x, y, 22));
+  g.append(anel(x, y, 22 * lerAjustes(item.aj).escala));
   if (item.t === "ability") {
     const hab = habilidadePorId(item.abilityId);
     const forma = hab?.shape;
@@ -1008,7 +1024,7 @@ function normalizar(linha2) {
   (linha2.data?.steps || []).slice(0, 10).forEach((p, i) => {
     passos[i] = Array.isArray(p) ? p : [];
   });
-  return { ...linha2, data: { steps: passos, view: lerAjustes(linha2.data?.view) } };
+  return { ...linha2, data: { steps: passos } };
 }
 async function paginaPlano(raiz2) {
   const coach = ehCoach();
@@ -1062,7 +1078,7 @@ async function paginaPlano(raiz2) {
   let lixeira = null;
   const itens = () => e.quadro?.data.steps[e.passo] || [];
   const achar = (id) => itens().find((i) => i.id === id);
-  const visao = () => ({ angulo: view.angulo, upm: view.upm, nomes: nomesAgentes, ajustes: lerAjustes(e.quadro?.data.view) });
+  const visao = () => ({ angulo: view.angulo, upm: view.upm, nomes: nomesAgentes });
   const editavel = () => coach && !e.animando;
   let quadroRaf = 0;
   const pedirDesenho = () => {
@@ -1131,7 +1147,7 @@ async function paginaPlano(raiz2) {
   };
   function transmitirEstado() {
     if (!coach || !e.quadro) return;
-    const payload = { steps: e.quadro.data.steps, side: e.quadro.side, view: e.quadro.data.view };
+    const payload = { steps: e.quadro.data.steps, side: e.quadro.side };
     if (JSON.stringify(payload).length > 2e5) salvar().then(() => transmitir("recarregar", {}));
     else transmitir("estado", payload);
   }
@@ -1161,7 +1177,7 @@ async function paginaPlano(raiz2) {
     if (!e.quadro) return;
     ultimaTransmissao = Date.now();
     const lado = e.quadro.side;
-    Object.assign(e.quadro, { side: dados.side, data: normalizar({ data: { steps: dados.steps, view: dados.view ?? e.quadro.data.view } }).data });
+    Object.assign(e.quadro, { side: dados.side, data: normalizar({ data: { steps: dados.steps } }).data });
     if (lado !== dados.side) aplicarLado();
     if (e.sel && !achar(e.sel)) e.sel = null;
     desenhar();
@@ -1634,7 +1650,7 @@ async function paginaPlano(raiz2) {
     anim.raf = requestAnimationFrame(quadroAnim);
   }
   function quadroNovo(mapId, nome) {
-    return { id: crypto.randomUUID(), name: nome, map_id: mapId, side: "attack", data: { steps: passosVazios(), view: lerAjustes() }, novo: true };
+    return { id: crypto.randomUUID(), name: nome, map_id: mapId, side: "attack", data: { steps: passosVazios() }, novo: true };
   }
   function aplicarLado() {
     view.girar((view.mapa?.rotation || 0) + (e.quadro?.side === "defense" ? 180 : 0) + giroExtra);
@@ -2032,8 +2048,7 @@ async function paginaPlano(raiz2) {
     const deslizante = (rotulo, chave, valor, min, max, passo, unidade) => {
       const saida = h("span", null, `${rotulo}: ${Math.round(valor * 10) / 10}${unidade}`);
       let antes = null;
-      return h("label", { class: "campo" }, saida, h("input", {
-        type: "range",
+      return h("label", { class: "campo" }, saida, deslizador({
         min,
         max,
         step: passo,
@@ -2100,7 +2115,7 @@ async function paginaPlano(raiz2) {
       h("button", { class: "btn fantasma", onclick: () => duplicar(item) }, "Duplicar"),
       h("button", { class: "btn perigo", onclick: () => remover(item.id) }, "Apagar")
     ));
-    controles.push(h("button", {
+    if (item.t === "agent" || item.t === "ability") controles.push(h("button", {
       class: "btn fantasma seta",
       title: "Ajustes de exibição",
       "aria-label": "Ajustes de exibição",
@@ -2110,45 +2125,53 @@ async function paginaPlano(raiz2) {
         montarInspetor();
       }
     }, icone(ajustesAbertos ? "cima" : "baixo")));
-    if (ajustesAbertos) controles.push(...painelAjustes());
+    if (ajustesAbertos && (item.t === "agent" || item.t === "ability")) controles.push(...painelAjustes(item.id));
     inspetor.replaceChildren(...controles);
   }
   let ajustesAbertos = false, ultimoAjuste = 0;
-  function painelAjustes() {
-    const atuais = lerAjustes(e.quadro.data.view);
+  function painelAjustes(id) {
+    const atuais = lerAjustes(achar(id)?.aj);
+    const emTodos = (fn) => e.quadro.data.steps.forEach((p) => p.forEach((i) => {
+      if (i.id === id) fn(i);
+    }));
+    let antes = null;
     const aplicar2 = (chave, valor, final) => {
-      e.quadro.data.view = { ...lerAjustes(e.quadro.data.view), [chave]: valor };
+      antes ??= foto();
+      emTodos((i) => {
+        i.aj = { ...lerAjustes(i.aj), [chave]: valor };
+      });
       desenhar();
-      if (final) agendarSalvar();
+      if (final) {
+        guardar(antes);
+        antes = null;
+        agendarSalvar();
+      }
       if (final || performance.now() - ultimoAjuste > 100) {
         ultimoAjuste = performance.now();
         transmitirEstado();
       }
     };
     return [
-      h("small", { class: "sub" }, "Vale para todos os agentes e habilidades deste planejamento."),
+      h("small", { class: "sub" }, "Vale só para este ícone."),
       ...Object.entries(AJUSTES).map(([chave, a]) => {
-        const saida = h("span", null, `${a.nome}: ${Math.round(atuais[chave] * 100)}%`);
-        return h("label", { class: "campo" }, saida, h("input", {
-          type: "range",
+        const texto2 = (v) => `${Math.round(v * 100)}%`;
+        const saida = h("b", null, texto2(atuais[chave]));
+        return h("label", { class: "ajuste" }, h("span", null, a.nome, saida), deslizador({
           min: a.min,
           max: a.max,
           step: 0.05,
           value: atuais[chave],
+          "aria-label": a.nome,
           oninput: (ev) => {
-            saida.textContent = `${a.nome}: ${Math.round(ev.target.value * 100)}%`;
+            saida.textContent = texto2(ev.target.value);
             aplicar2(chave, Number(ev.target.value));
           },
           onchange: (ev) => aplicar2(chave, Number(ev.target.value), true)
         }));
       }),
-      h("button", { class: "btn fantasma", onclick: () => {
-        e.quadro.data.view = lerAjustes();
-        desenhar();
-        agendarSalvar();
-        transmitirEstado();
-        montarInspetor();
-      } }, "Restaurar padrão")
+      h("button", { class: "btn fantasma", onclick: () => alterar(() => emTodos((i) => {
+        delete i.aj;
+      })) }, "Restaurar padrão")
     ];
   }
   function duplicar(item) {
@@ -3054,7 +3077,7 @@ async function paginaCoach(raiz2) {
     const cargas = numero(c.charges, { step: 1 });
     const cor = h("input", { type: "color", value: c.color || agente.color });
     const usarCor = marca("Usar cor própria (senão, a do agente)", !!c.color);
-    const opacidade = h("input", { type: "range", min: 0.05, max: 1, step: 0.05, value: c.opacity ?? 0.3 });
+    const opacidade = deslizador({ min: 0.05, max: 1, step: 0.05, value: c.opacity ?? 0.3 });
     const ajustavel = marca("Comprimento ajustável no mapa", !!c.adjustable);
     const ativo = marca("Ativa", hab?.active ?? true);
     const notas = h("textarea", { value: hab?.notes || "", maxlength: 600, placeholder: "Duração, dano, observações do patch…" });
