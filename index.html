@@ -210,6 +210,8 @@ code { background: var(--fundo); padding: 1px 6px; border-radius: 3px; overflow-
 @media (prefers-reduced-motion: reduce) { * { animation-duration: 3s !important; } }
 .pilula.rt::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #ffc83d; flex: none; }
 .pilula.rt.on::before { background: #31e6a0; }
+.inspetor > * { flex: none; }
+.inspetor .seta { padding: 2px; }
 </style>
 </head>
 <body>
@@ -753,6 +755,16 @@ var CAMPOS_FORMATO = {
 };
 var PADROES = { radius: 5, length: 12, width: 2, angle: 60 };
 var COR_TIME = { ally: "#1f9fd6", enemy: "#e5484d" };
+var AJUSTES = {
+  escala: { nome: "Tamanho dos ícones", min: 0.5, max: 2 },
+  caixa: { nome: "Opacidade da caixa", min: 0, max: 1 },
+  area: { nome: "Opacidade das áreas", min: 0, max: 1 },
+  anel: { nome: "Opacidade das bordas", min: 0, max: 1 },
+  geral: { nome: "Opacidade geral", min: 0.1, max: 1 },
+  saturacao: { nome: "Saturação", min: 0, max: 2 },
+  contraste: { nome: "Contraste", min: 0.5, max: 2 }
+};
+var lerAjustes = (v) => Object.fromEntries(Object.entries(AJUSTES).map(([k, a]) => [k, limitar(Number(v?.[k] ?? 1), a.min, a.max)]));
 function medidas(item, hab) {
   const c = hab?.config || {};
   const v = (k) => Number(item[k] ?? c[k]) || PADROES[k];
@@ -788,9 +800,11 @@ function mover(item, dx, dy) {
   if (item.points) item.points = item.points.map(([x, y]) => [r(x + dx), r(y + dy)]);
 }
 var caminho = (p) => p.map((q, i) => `${i ? "L" : "M"}${q[0]} ${q[1]}`).join(" ");
-function marcadorIcone(x, y, angulo, { imagem, cor, letra, raio = 15, redondo = true }) {
+function marcadorIcone(x, y, angulo, { imagem, cor, letra, raio = 15, redondo = true, caixa = 1 }) {
   const g = s("g", { transform: `translate(${x} ${y}) rotate(${-angulo})` });
   g.append(s(redondo ? "circle" : "rect", redondo ? { r: raio, fill: "#0b1520", stroke: cor, "stroke-width": 2.5 } : { x: -raio, y: -raio, width: raio * 2, height: raio * 2, rx: 4, fill: cor, stroke: "#fff", "stroke-width": 1.5 }));
+  g.firstChild.setAttribute("fill-opacity", caixa);
+  g.firstChild.setAttribute("stroke-opacity", caixa);
   if (imagem) {
     const p = redondo ? raio - 1.5 : raio - 3;
     g.append(imgSvg(imagem, {
@@ -811,7 +825,8 @@ function pontaSeta(de, para, cor, tam) {
   const b = direcao(para[0], para[1], a + 150, tam), c = direcao(para[0], para[1], a - 150, tam);
   return s("path", { d: `M${para} L${b} L${c} Z`, fill: cor });
 }
-function desenharHabilidade(g, item, { angulo, upm }) {
+function desenharHabilidade(g, item, { angulo, upm, ajustes }) {
+  const aj = ajustes || lerAjustes();
   const hab = item.hab || habilidadePorId(item.abilityId);
   const c = hab?.config || {};
   const forma = hab?.shape || "point";
@@ -820,7 +835,7 @@ function desenharHabilidade(g, item, { angulo, upm }) {
   const m = medidas(item, hab);
   const { x, y } = item;
   const rot = item.rot || 0;
-  const area2 = { fill: cor, "fill-opacity": op, stroke: cor, "stroke-width": 2 };
+  const area2 = { fill: cor, "fill-opacity": op * aj.area, stroke: cor, "stroke-width": 2, "stroke-opacity": aj.anel };
   const larg = Math.max(3, m.width * upm);
   if (forma === "circle" || forma === "smoke") {
     g.append(s("circle", { cx: x, cy: y, r: m.radius * upm, ...area2 }));
@@ -854,13 +869,19 @@ function desenharHabilidade(g, item, { angulo, upm }) {
     imagem: hab?.icon_path,
     cor: COR_TIME[item.team] || COR_TIME.ally,
     letra: hab?.slot || "?",
-    raio: 12,
-    redondo: false
+    raio: 12 * aj.escala,
+    redondo: false,
+    caixa: aj.caixa
   }));
 }
 function desenharItem(item, visao) {
   const { angulo, upm, nomes } = visao;
   const g = s("g", { class: "item", "data-id": item.id });
+  const aj = visao.ajustes || lerAjustes();
+  if (item.t === "agent" || item.t === "ability") {
+    if (aj.geral !== 1) g.setAttribute("opacity", aj.geral);
+    if (aj.saturacao !== 1 || aj.contraste !== 1) g.setAttribute("style", `filter: saturate(${aj.saturacao}) contrast(${aj.contraste})`);
+  }
   const { x, y } = item;
   const cor = item.color || "#ffffff";
   const traco = { stroke: cor, "stroke-width": item.width || 4, fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round" };
@@ -872,8 +893,8 @@ function desenharItem(item, visao) {
   };
   if (item.t === "agent") {
     const a = agentePorId(item.agentId);
-    g.append(marcadorIcone(x, y, angulo, { imagem: a?.icon_path, cor: COR_TIME[item.team] || COR_TIME.ally, letra: a?.name?.[0], raio: 17 }));
-    if (nomes && a) g.append(s("text", { x, y: y + 28, transform: `rotate(${-angulo} ${x} ${y})`, "text-anchor": "middle", fill: "#fff", "font-size": 11, stroke: "#05090e", "stroke-width": 3, "paint-order": "stroke" }, a.name));
+    g.append(marcadorIcone(x, y, angulo, { imagem: a?.icon_path, cor: COR_TIME[item.team] || COR_TIME.ally, letra: a?.name?.[0], raio: 17 * aj.escala, caixa: aj.caixa }));
+    if (nomes && a) g.append(s("text", { x, y: y + 17 * aj.escala + 11, transform: `rotate(${-angulo} ${x} ${y})`, "text-anchor": "middle", fill: "#fff", "font-size": 11, stroke: "#05090e", "stroke-width": 3, "paint-order": "stroke" }, a.name));
   } else if (item.t === "ability") {
     desenharHabilidade(g, item, visao);
   } else if (item.t === "pen" || item.t === "line" || item.t === "arrow") {
@@ -987,7 +1008,7 @@ function normalizar(linha2) {
   (linha2.data?.steps || []).slice(0, 10).forEach((p, i) => {
     passos[i] = Array.isArray(p) ? p : [];
   });
-  return { ...linha2, data: { steps: passos } };
+  return { ...linha2, data: { steps: passos, view: lerAjustes(linha2.data?.view) } };
 }
 async function paginaPlano(raiz2) {
   const coach = ehCoach();
@@ -1041,7 +1062,7 @@ async function paginaPlano(raiz2) {
   let lixeira = null;
   const itens = () => e.quadro?.data.steps[e.passo] || [];
   const achar = (id) => itens().find((i) => i.id === id);
-  const visao = () => ({ angulo: view.angulo, upm: view.upm, nomes: nomesAgentes });
+  const visao = () => ({ angulo: view.angulo, upm: view.upm, nomes: nomesAgentes, ajustes: lerAjustes(e.quadro?.data.view) });
   const editavel = () => coach && !e.animando;
   let quadroRaf = 0;
   const pedirDesenho = () => {
@@ -1110,7 +1131,7 @@ async function paginaPlano(raiz2) {
   };
   function transmitirEstado() {
     if (!coach || !e.quadro) return;
-    const payload = { steps: e.quadro.data.steps, side: e.quadro.side };
+    const payload = { steps: e.quadro.data.steps, side: e.quadro.side, view: e.quadro.data.view };
     if (JSON.stringify(payload).length > 2e5) salvar().then(() => transmitir("recarregar", {}));
     else transmitir("estado", payload);
   }
@@ -1140,7 +1161,7 @@ async function paginaPlano(raiz2) {
     if (!e.quadro) return;
     ultimaTransmissao = Date.now();
     const lado = e.quadro.side;
-    Object.assign(e.quadro, { side: dados.side, data: normalizar({ data: { steps: dados.steps } }).data });
+    Object.assign(e.quadro, { side: dados.side, data: normalizar({ data: { steps: dados.steps, view: dados.view ?? e.quadro.data.view } }).data });
     if (lado !== dados.side) aplicarLado();
     if (e.sel && !achar(e.sel)) e.sel = null;
     desenhar();
@@ -1613,7 +1634,7 @@ async function paginaPlano(raiz2) {
     anim.raf = requestAnimationFrame(quadroAnim);
   }
   function quadroNovo(mapId, nome) {
-    return { id: crypto.randomUUID(), name: nome, map_id: mapId, side: "attack", data: { steps: passosVazios() }, novo: true };
+    return { id: crypto.randomUUID(), name: nome, map_id: mapId, side: "attack", data: { steps: passosVazios(), view: lerAjustes() }, novo: true };
   }
   function aplicarLado() {
     view.girar((view.mapa?.rotation || 0) + (e.quadro?.side === "defense" ? 180 : 0) + giroExtra);
@@ -2079,7 +2100,56 @@ async function paginaPlano(raiz2) {
       h("button", { class: "btn fantasma", onclick: () => duplicar(item) }, "Duplicar"),
       h("button", { class: "btn perigo", onclick: () => remover(item.id) }, "Apagar")
     ));
+    controles.push(h("button", {
+      class: "btn fantasma seta",
+      title: "Ajustes de exibição",
+      "aria-label": "Ajustes de exibição",
+      "aria-expanded": String(ajustesAbertos),
+      onclick: () => {
+        ajustesAbertos = !ajustesAbertos;
+        montarInspetor();
+      }
+    }, icone(ajustesAbertos ? "cima" : "baixo")));
+    if (ajustesAbertos) controles.push(...painelAjustes());
     inspetor.replaceChildren(...controles);
+  }
+  let ajustesAbertos = false, ultimoAjuste = 0;
+  function painelAjustes() {
+    const atuais = lerAjustes(e.quadro.data.view);
+    const aplicar2 = (chave, valor, final) => {
+      e.quadro.data.view = { ...lerAjustes(e.quadro.data.view), [chave]: valor };
+      desenhar();
+      if (final) agendarSalvar();
+      if (final || performance.now() - ultimoAjuste > 100) {
+        ultimoAjuste = performance.now();
+        transmitirEstado();
+      }
+    };
+    return [
+      h("small", { class: "sub" }, "Vale para todos os agentes e habilidades deste planejamento."),
+      ...Object.entries(AJUSTES).map(([chave, a]) => {
+        const saida = h("span", null, `${a.nome}: ${Math.round(atuais[chave] * 100)}%`);
+        return h("label", { class: "campo" }, saida, h("input", {
+          type: "range",
+          min: a.min,
+          max: a.max,
+          step: 0.05,
+          value: atuais[chave],
+          oninput: (ev) => {
+            saida.textContent = `${a.nome}: ${Math.round(ev.target.value * 100)}%`;
+            aplicar2(chave, Number(ev.target.value));
+          },
+          onchange: (ev) => aplicar2(chave, Number(ev.target.value), true)
+        }));
+      }),
+      h("button", { class: "btn fantasma", onclick: () => {
+        e.quadro.data.view = lerAjustes();
+        desenhar();
+        agendarSalvar();
+        transmitirEstado();
+        montarInspetor();
+      } }, "Restaurar padrão")
+    ];
   }
   function duplicar(item) {
     const novo = copiar(item);
