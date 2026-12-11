@@ -69,6 +69,7 @@ input[type=color] { width: 44px; height: 34px; padding: 2px; background: var(--f
 .usuario { margin-left: auto; display: flex; align-items: center; gap: 8px; padding: 0 10px; white-space: nowrap; }
 .selo { font-size: 11px; text-transform: uppercase; border-radius: 3px; padding: 2px 8px; background: var(--azul); }
 .selo.coach { background: var(--verde); }
+.selo.player { background: #6b3fb8; }
 .selo.desconhecido { background: var(--painel2); }
 
 #conteudo { flex: 1; min-height: 0; display: flex; }
@@ -221,6 +222,35 @@ code { background: var(--fundo); padding: 1px 6px; border-radius: 3px; overflow-
 .pilula.rt.on::before { background: #31e6a0; }
 .inspetor > * { flex: none; }
 .inspetor .seta { padding: 2px; }
+
+/* ---------- Contas ---------- */
+.contas-topo { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.contas-topo h2 { margin: 0; }
+.contas { display: flex; flex-direction: column; gap: 6px; }
+.conta { display: flex; align-items: center; gap: 12px; background: var(--painel); border: 1px solid var(--borda); border-radius: 8px; padding: 10px 14px; }
+.conta.pendente { border-color: #7a3a42; }
+.avatar { width: 38px; height: 38px; flex: none; border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: var(--painel2); color: var(--ciano); }
+.conta-nome { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.conta-nome strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.conta-nome strong small { color: var(--suave); font-weight: 400; }
+.cargo-caixa { position: relative; }
+.cargo-btn { --c: var(--suave); display: inline-flex; align-items: center; gap: 8px; min-width: 150px; padding: 7px 10px 7px 12px; border-radius: 20px;
+  border: 1px solid color-mix(in srgb, var(--c) 55%, transparent); background: color-mix(in srgb, var(--c) 16%, var(--painel)); font-weight: 600; }
+.cargo-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--c) 28%, var(--painel)); }
+.cargo-btn:disabled { opacity: .7; }
+.cargo-btn .ico { width: 16px; height: 16px; margin-left: auto; }
+.cargo-btn i, .cargo-opcao i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); flex: none; }
+.coach { --c: #6fbf3f; } .player { --c: #a77bff; } .agente { --c: var(--ciano); } .desconhecido { --c: #8a96a8; }
+.cargo-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; width: 250px; background: var(--painel); border: 1px solid var(--borda);
+  border-radius: 10px; padding: 6px; box-shadow: 0 12px 32px #000a; display: flex; flex-direction: column; gap: 2px; animation: surgir .12s ease-out; }
+@keyframes surgir { from { opacity: 0; transform: translateY(-4px); } }
+.cargo-opcao { display: flex; align-items: center; gap: 10px; text-align: left; background: none; border: 0; border-radius: 6px; padding: 8px 10px; }
+.cargo-opcao:hover, .cargo-opcao:focus-visible { background: var(--painel2); outline: none; }
+.cargo-opcao.atual { background: color-mix(in srgb, var(--c) 14%, transparent); }
+.cargo-opcao span { flex: 1; display: flex; flex-direction: column; line-height: 1.3; }
+.cargo-opcao small { color: var(--suave); font-size: 12px; }
+.cargo-opcao em { color: var(--c); font-style: normal; font-weight: 700; }
+@media (max-width: 600px) { .cargo-btn { min-width: 0; } .conta-nome small { display: none; } }
 </style>
 </head>
 <body>
@@ -434,6 +464,13 @@ var sairCanal = (canal) => {
 var canaisProntos = () => filaCanais.then(() => sb.realtime.setAuth());
 var sessao = { perfil: null };
 var ehCoach = () => sessao.perfil?.role === "coach";
+var ehEditor = () => ["coach", "player"].includes(sessao.perfil?.role);
+var CARGOS = {
+  coach: { nome: "Coach", desc: "Dono: acesso total ao site" },
+  player: { nome: "Player", desc: "Edita o planejamento" },
+  agente: { nome: "Agente", desc: "Só assiste e vê os pixels" },
+  desconhecido: { nome: "Desconhecido", desc: "Sem acesso" }
+};
 var catalogo = { mapas: [], agentes: [], habilidades: [] };
 var FUNCOES = ["Duelista", "Iniciador", "Controlador", "Sentinela"];
 var SLOTS = ["C", "Q", "E", "X", "P"];
@@ -1027,15 +1064,16 @@ function normalizar(linha2) {
   return { ...linha2, data: { steps: passos } };
 }
 async function paginaPlano(raiz2) {
-  const coach = ehCoach();
+  const coach = ehEditor();
+  const dono = ehCoach();
   const mapas = catalogo.mapas.filter((m) => m.active);
   if (!mapas.length) {
     raiz2.append(h("div", { class: "palco" }, h(
       "div",
       { class: "vazio" },
       h("h2", null, "Nenhum mapa cadastrado"),
-      h("p", null, coach ? "Cadastre ou importe mapas no Painel Coach." : "Aguarde o Coach cadastrar os mapas."),
-      coach && h("a", { class: "btn", href: "#/coach" }, "Abrir Painel Coach")
+      h("p", null, dono ? "Cadastre ou importe mapas no Painel Coach." : "Aguarde o Coach cadastrar os mapas."),
+      dono && h("a", { class: "btn", href: "#/coach" }, "Abrir Painel Coach")
     )));
     return () => {
     };
@@ -1746,7 +1784,7 @@ async function paginaPlano(raiz2) {
           montarTopo();
           montarLateral();
         }),
-        coach && btnIcone("lixo", "Excluir", async () => {
+        dono && btnIcone("lixo", "Excluir", async () => {
           if (!await confirmar(`Excluir "${q.name}"? Não dá para desfazer.`, "Excluir")) return;
           try {
             if (sujo === q) {
@@ -3267,28 +3305,93 @@ async function paginaCoach(raiz2) {
       try {
         const contas = await ok(sb.from("profiles").select("username, role, created_at").order("created_at", { ascending: false }));
         if (aba !== "contas") return;
+        const pendentes = contas.filter((c) => c.role === "desconhecido").length;
         area2.replaceChildren(
-          h("p", null, "Por segurança, cargos só mudam no Supabase (SQL Editor). Os botões copiam o comando pronto."),
           h(
-            "table",
-            null,
-            h("tr", null, h("th", null, "Usuário"), h("th", null, "Cargo"), h("th", null, "Copiar comando")),
-            contas.map((c) => h(
-              "tr",
-              null,
-              h("td", null, c.username),
-              h("td", null, h("span", { class: `selo ${c.role}` }, c.role)),
-              h("td", null, h("div", { class: "fileira" }, ["agente", "coach", "desconhecido"].filter((r) => r !== c.role).map((r) => h("button", { class: "btn fantasma", onclick: () => {
-                const sql = `select public.definir_cargo('${c.username}', '${r}');`;
-                navigator.clipboard.writeText(sql).then(() => toast("Comando copiado."), () => toast(sql));
-              } }, `tornar ${r}`))))
-            ))
-          )
+            "div",
+            { class: "contas-topo" },
+            h("div", null, h("h2", null, "Contas"), h("p", { class: "sub" }, "Clique no cargo para alterar. A mudança vale na hora.")),
+            pendentes > 0 && h("span", { class: "pilula vivo" }, `${pendentes} aguardando aprovação`)
+          ),
+          h("div", { class: "contas" }, contas.map((c) => linhaConta(c)))
         );
       } catch (err) {
         erro(err, "Não foi possível listar as contas");
       }
     }
+  }
+  function linhaConta(c) {
+    const eu = c.username === sessao.perfil.username;
+    const desde = new Date(c.created_at).toLocaleDateString("pt-BR");
+    const botao = h(
+      "button",
+      {
+        class: `cargo-btn ${c.role}`,
+        disabled: eu,
+        title: eu ? "Você não pode alterar o próprio cargo" : "Alterar cargo",
+        "aria-haspopup": "menu",
+        onclick: (ev) => {
+          ev.stopPropagation();
+          abrirMenu();
+        }
+      },
+      h("i"),
+      CARGOS[c.role]?.nome || c.role,
+      !eu && icone("baixo")
+    );
+    const linha2 = h(
+      "div",
+      { class: `conta ${c.role === "desconhecido" ? "pendente" : ""}` },
+      h("div", { class: "avatar" }, c.username[0].toUpperCase()),
+      h("div", { class: "conta-nome" }, h("strong", null, c.username, eu && h("small", null, " (você)")), h("small", { class: "sub" }, `Desde ${desde}`)),
+      h("div", { class: "cargo-caixa" }, botao)
+    );
+    function abrirMenu() {
+      const aberto = linha2.querySelector(".cargo-menu");
+      document.querySelectorAll(".cargo-menu").forEach((m) => m.fecharMenu());
+      if (aberto) return;
+      const fora = (ev) => {
+        if (!menu.contains(ev.target)) menu.fecharMenu();
+      };
+      const tecla = (ev) => {
+        if (ev.key === "Escape") {
+          ev.stopPropagation();
+          menu.fecharMenu();
+          botao.focus();
+        }
+      };
+      const menu = h("div", { class: "cargo-menu", role: "menu" }, Object.entries(CARGOS).map(([id, cargo]) => h("button", {
+        role: "menuitemradio",
+        "aria-checked": String(id === c.role),
+        class: `cargo-opcao ${id} ${id === c.role ? "atual" : ""}`,
+        onclick: () => escolher(id)
+      }, h("i"), h("span", null, h("strong", null, cargo.nome), h("small", null, cargo.desc)), id === c.role && h("em", null, "✓"))));
+      menu.fecharMenu = () => {
+        menu.remove();
+        removeEventListener("pointerdown", fora, true);
+        removeEventListener("keydown", tecla, true);
+      };
+      addEventListener("pointerdown", fora, true);
+      addEventListener("keydown", tecla, true);
+      linha2.querySelector(".cargo-caixa").append(menu);
+      menu.querySelector(".atual, button")?.focus();
+    }
+    async function escolher(novo) {
+      linha2.querySelector(".cargo-menu")?.fecharMenu();
+      if (novo === c.role) return;
+      if (novo === "coach" && !await confirmar(`Tornar ${c.username} Coach? Essa conta terá acesso total, inclusive para mudar cargos.`, "Tornar Coach")) return;
+      botao.disabled = true;
+      try {
+        await ok(sb.rpc("alterar_cargo", { nome: c.username, novo }));
+        c.role = novo;
+        linha2.replaceWith(linhaConta(c));
+        toast(`${c.username} agora é ${CARGOS[novo].nome}.`);
+      } catch (err) {
+        botao.disabled = false;
+        erro(err, /alterar_cargo/.test(err?.message) ? "Rode o SQL principal atualizado no Supabase" : "Não foi possível alterar o cargo");
+      }
+    }
+    return linha2;
   }
   desenhar();
   return () => {
@@ -3381,7 +3484,7 @@ function montarEstrutura() {
         "span",
         { class: "usuario" },
         sessao.perfil.username,
-        h("b", { class: `selo ${sessao.perfil.role}` }, ehCoach() ? "Coach" : "Agente")
+        h("b", { class: `selo ${sessao.perfil.role}` }, CARGOS[sessao.perfil.role]?.nome || sessao.perfil.role)
       ),
       h("button", { class: "aba", onclick: () => sb.auth.signOut() }, "Sair")
     ),
